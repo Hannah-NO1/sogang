@@ -1,6 +1,6 @@
 {
-  "scenario_id": "S01",
-  "stage": "request",
+  "scenario_id": "S04",
+  "stage": "match_3way",
 
   "purpose": "노트북 10대 구매",
   "spec": "i7/16GB/512GB",
@@ -9,26 +9,18 @@
   "due_date": "2026-03-20",
 
   "hasApprovalLogId": true,
-  "approval_id": "APR-2026-0001",
+  "approval_id": "APR-2026-0004",
 
   "vendor_id": "VENDOR-001",
-  "vendor_name": "ABC Supplies",
-
-  "contract": {
-    "delivery_date": "2026-03-10",
-    "lead_time_days": 14,
-    "penalty": "납기 지연 시 지연일당 1% 페널티"
-  },
+  "vendor_name": "ABC SUPPLIES",
 
   "gr": {
-    "gr_no": "GR-2026-0001",
-    "received_at": "2026-03-12",
-    "qty": 10,
-    "status": "RECEIVED_OK"
+    "gr_id": "GR-2026-0004",
+    "received_at": "2026-03-12"
   },
 
-  "threeWayMatchPass": true,
+  "invoice_no": "INV-2026-0004",
+  "invoice_account": "111-222-3333",
 
-  "invoice_no": "INV-2026-0001",
-  "invoice_account": "111-222-333"
+  "threeWayMatchPass": false
 }
