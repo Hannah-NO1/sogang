@@ -89,15 +89,15 @@ const DEFAULT_CTX: Record<string, any> = {
 function AppInner() {
   // ✅ 에이전트 2개로 “보이게” 만들기
   // - 앞 구간(요청~GR): 기존 에이전트
-  // - 뒤 구간(Invoice~Done): 청구/지급 에이전트
+  // - 뒤 구간(Invoice~Done): 회계/지급 에이전트(요청하신 파일)
   const agentSrcPre = "/agents/단일_에이전트.png";
-  const agentSrcPost = "/agents/청구_지급_에이전트.png"; // ✅ 새 에이전트 이미지(파일명/경로는 실제로 맞춰두세요)
+  const agentSrcPost = "/agents/회계_지급_에이전트.png"; // ✅ 실제 public/agents 아래 파일명과 일치해야 함
 
-  // handoff 이후(=invoice부터)는 새 에이전트가 맡는다
-  const POST_HANOFF_STAGES: Stage[] = ["invoice", "match_3way", "billing_ok", "payment", "done"];
+  // ✅ handoff 이후(=invoice부터)는 새 에이전트가 맡는다
+  const POST_HANDOFF_STAGES: Stage[] = ["invoice", "match_3way", "billing_ok", "payment", "done"];
 
   const agentSrcByStage = useCallback(
-    (stage: Stage) => (POST_HANOFF_STAGES.includes(stage) ? agentSrcPost : agentSrcPre),
+    (stage: Stage) => (POST_HANDOFF_STAGES.includes(stage) ? agentSrcPost : agentSrcPre),
     [agentSrcPost, agentSrcPre]
   );
 
@@ -174,8 +174,6 @@ function AppInner() {
       { id: "e14", source: "match_3way", target: "billing_ok" },
 
       // ✅ mismatch_fix 제거: 실패 시 match_3way에서 ASK로 “멈추는” 구조
-      // edge 자체도 제거
-
       { id: "e17", source: "billing_ok", target: "payment" },
       { id: "e18", source: "payment", target: "done" },
     ],
@@ -327,13 +325,9 @@ function AppInner() {
         const hitsCount = resp.decision?.hits_count;
         const policyHit = resp.decision?.policy_hit;
 
-        // ✅ handoff 로그(보이게)
-        const isHandoffNow = stage === "invoice" && resp.current_stage === "invoice";
-        if (stage === "invoice" && step === 0) {
-          // (이 케이스는 거의 없지만 방어)
-        }
-        if (resp.current_stage === "invoice" && stage !== "invoice") {
-          pushLog("🔁 HANDOFF: Invoice부터 청구/지급 에이전트로 전환됩니다.");
+        // ✅ HANDOFF 로그(보이게): gr -> invoice 전이에서 한 번만 찍기
+        if (resp.current_stage === "gr" && resp.next_stage === "invoice") {
+          pushLog("🔁 HANDOFF: Invoice부터 회계/지급 에이전트로 전환됩니다.");
         }
 
         pushLog(`🧠 [${resp.current_stage} → ${resp.next_stage}]`);
@@ -552,7 +546,7 @@ function AppInner() {
               <div style={{ opacity: 0.75 }}>
                 invoice부터 새 에이전트
                 <br />
-                (청구/지급 담당)
+                (회계/지급 담당)
               </div>
             </div>
 
@@ -594,7 +588,9 @@ function AppInner() {
             />
             <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
               <button
-                onClick={() => setPolicyText(`- match_3way 단계에서는 실패 시에도 다른 단계로 보내지 말고 match_3way에서 입력 보완(ASK)로 멈춰라\n`)}
+                onClick={() =>
+                  setPolicyText(`- match_3way 단계에서는 실패 시에도 다른 단계로 보내지 말고 match_3way에서 입력 보완(ASK)로 멈춰라\n`)
+                }
                 style={buttonStyle}
               >
                 Set example
@@ -673,7 +669,7 @@ function AppInner() {
                   3) ASK/HOLD/BLOCK + same_stage면 <b>즉시 STOP</b> (루프 방지)
                 </div>
                 <div style={{ marginTop: 6 }}>
-                  4) <b>handoff</b>: invoice부터 <b>청구/지급 에이전트</b> overlay로 전환됩니다.
+                  4) <b>handoff</b>: invoice부터 <b>회계/지급 에이전트</b> overlay로 전환됩니다.
                 </div>
               </div>
             ) : (

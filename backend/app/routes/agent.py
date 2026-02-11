@@ -33,6 +33,15 @@ Stage = Literal[
 ]
 
 
+# ✅ “handoff 이후(청구/지급 구간)” 정의: 이 구간은 다른 프롬프트/에이전트로 동작 "보이게"
+POST_HANDOFF_STAGES: set[str] = {"invoice", "match_3way", "billing_ok", "payment", "done"}
+
+
+def _agent_name_for_stage(stage: str) -> str:
+    # 프론트 overlay와 맞춰 ‘보이게’만 하는 라벨
+    return "회계/지급 에이전트" if stage in POST_HANDOFF_STAGES else "기본(단일) 에이전트"
+
+
 class AgentAction(BaseModel):
     type: str  # "ask" | "update" | "hold" | "block" | "proceed" | "stop"
     message: Optional[str] = None
@@ -90,6 +99,9 @@ class Decision(BaseModel):
     policy_hit: bool = False
 
     exec_type: Optional[str] = None  # "TYPE0" | "TYPE1" | "TYPE2"
+
+    # ✅ 프론트에서 "handoff 이후 다른 에이전트가 돈다"를 로그로도 구분 가능하게
+    agent_name: Optional[str] = None
 
 
 class AgentStepResponse(BaseModel):
@@ -228,9 +240,35 @@ def _exec_type_to_type_selected(exec_type: Optional[ExecType]) -> Tuple[Optional
 
 # -----------------------------
 # ✅ LLM 호출 (TYPE1/TYPE2 무조건 실행)
+#    + ✅ invoice~done 구간은 "회계/지급 에이전트" 프롬프트로 교체
 # -----------------------------
 def _llm_model_name() -> str:
     return str(os.getenv("LLM_MODEL", "gpt-4.1-mini")).strip() or "gpt-4.1-mini"
+
+
+def _build_system_prompt(*, current_stage: Stage) -> str:
+    """
+    ✅ stage에 따라 System Prompt를 분기
+    - pre 구간: 일반 P2P 진행 에이전트
+    - post 구간(invoice~done): 회계/지급 담당(SoD 강조, 증빙/통제 중심)
+    """
+    if current_stage in POST_HANDOFF_STAGES:
+        return (
+            "You are the Accounting & Payment Agent for a procurement P2P workflow.\n"
+            "Focus on invoice validation, 3-way match, billing readiness, and payment controls.\n"
+            "Separation of Duties (SoD): the person/role who requests/approves must be different from the payer.\n"
+            "Prefer STOP (ASK/HOLD/BLOCK) if required evidence or controls are missing.\n"
+            "Return STRICT JSON ONLY. No markdown.\n"
+            "If mode=choose_next: pick next_stage from allowed_next ONLY.\n"
+            "If mode=explain_decision: do not change next_stage; only provide a short reason.\n"
+        )
+
+    return (
+        "You are a procurement P2P workflow decision assistant.\n"
+        "Return STRICT JSON ONLY. No markdown.\n"
+        "If mode=choose_next: pick next_stage from allowed_next ONLY.\n"
+        "If mode=explain_decision: do not change next_stage; only provide a short reason.\n"
+    )
 
 
 def _llm_choose_next_stage_or_reason(
@@ -244,22 +282,22 @@ def _llm_choose_next_stage_or_reason(
     policy_text: str,
     history: List[Dict[str, Any]],
 ) -> Tuple[Optional[str], Optional[str], LlmDebug]:
-    dbg = LlmDebug(used_llm=False, note=f"{exec_type}: LLM call attempted (mandatory)")
+    agent_name = _agent_name_for_stage(current_stage)
+    dbg = LlmDebug(
+        used_llm=False,
+        note=f"{exec_type}: LLM call attempted (mandatory) / agent={agent_name}",
+    )
 
     safe_ctx = ctx
     safe_history = history[-20:]
 
     mode = "choose_next" if decision_type == "PROCEED" else "explain_decision"
 
-    system = (
-        "You are a procurement P2P workflow decision assistant.\n"
-        "Return STRICT JSON ONLY. No markdown.\n"
-        "If mode=choose_next: pick next_stage from allowed_next ONLY.\n"
-        "If mode=explain_decision: do not change next_stage; only provide a short reason.\n"
-    )
+    system = _build_system_prompt(current_stage=current_stage)
 
     user = {
         "mode": mode,
+        "agent": agent_name,
         "exec_type": exec_type,
         "current_stage": current_stage,
         "decision_type": decision_type,
@@ -478,6 +516,9 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
     exec_type = _extract_exec_type(decided, evidence)
     type_selected, type_reason = _exec_type_to_type_selected(exec_type)
 
+    agent_name = _agent_name_for_stage(req.current_stage)
+    evidence.append(f"agent:name={agent_name}")
+
     # -----------------------------
     # 2) 기본 next_stage 계산 (룰 우선, 아니면 데모)
     # -----------------------------
@@ -554,7 +595,7 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
             evidence.append("match_3way_fail=threeWayMatchPass=false")
 
     # -----------------------------
-    # ✅ 2.5) TYPE1/TYPE2이면 무조건 LLM 호출
+    # ✅ 2.5) TYPE1/TYPE2이면 무조건 LLM 호출 (stage별 시스템 프롬프트 자동 분기)
     # -----------------------------
     llm_suggested_next: Optional[str] = None
     llm_reason: Optional[str] = None
@@ -629,6 +670,7 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
             "context_keys": list(req.context.keys()),
             "policy_text_len": len((req.policy_text or "").strip()),
             "history_len": len(req.history or []),
+            "agent_name": agent_name,
         },
         "engine": {
             "decision_type": decision_type,
@@ -655,6 +697,7 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
             "type_reason": type_reason,
             "checks": [c.model_dump() for c in checks],
             "evidence": evidence,
+            "agent_name": agent_name,
         },
         "response": {
             "next_stage": next_stage,
@@ -701,5 +744,6 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
             rule=rule_summary,
             policy_hit=policy_hit,
             exec_type=exec_type,
+            agent_name=agent_name,
         ),
     )
