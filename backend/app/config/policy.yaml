@@ -1,0 +1,13 @@
+kpi:
+  sla_days:
+    approval: 3
+    gr: 5
+
+rules:
+  blocked_items: ["GIFT_CARD", "CRYPTO", "CASH_EQUIVALENT"]
+  allowed_cost_centers: ["A", "B", "C"]
+
+anomaly:
+  split_po:
+    window_days: 30
+    max_count: 5

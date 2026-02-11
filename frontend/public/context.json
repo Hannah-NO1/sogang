@@ -1,0 +1,151 @@
+{
+  "scenario_id": "S30",
+  "stage": "payment",
+
+  "purpose": "노트북 10대 구매",
+  "spec": "i7/16GB/512GB",
+  "budget": 15000000,
+  "currency": "KRW",
+  "due_date": "2026-03-25",
+
+  "hasApprovalLogId": true,
+  "approval_id": "APR-2026-3001",
+
+  "vendor_id": "VENDOR-030",
+  "vendor_name": "ALPHA SUPPLY",
+
+  "contract": {
+    "contract_id": "CT-2026-3002",
+    "signed_at": "2026-03-01",
+    "terms": {
+      "payment_terms": "NET30",
+      "currency": "KRW"
+    }
+  },
+
+  "po": {
+    "po_id": "PO-2026-3003",
+    "created_at": "2026-03-02",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item": "laptop",
+        "qty": 10,
+        "unit_price": 1500000,
+        "amount": 15000000
+      }
+    ],
+    "po_total": 15000000
+  },
+
+  "gr": {
+    "gr_id": "GR-2026-3004",
+    "received_at": "2026-03-10",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item": "laptop",
+        "qty": 10,
+        "unit_price": 1500000,
+        "amount": 15000000
+      }
+    ],
+    "gr_total": 15000000
+  },
+
+  "invoice_no": "INV-2026-3005",
+  "invoice_account": "500210-IT_EQUIPMENT",
+  "invoice": {
+    "invoice_id": "IV-2026-3005",
+    "issued_at": "2026-03-12",
+    "line_items": [
+      {
+        "line_no": 1,
+        "item": "laptop",
+        "qty": 10,
+        "unit_price": 1500000,
+        "amount": 15000000
+      }
+    ],
+    "invoice_total": 15000000,
+    "tax_invoice_attached": true,
+    "invoice_pdf_attached": true
+  },
+
+  "threeWayMatchPass": true,
+  "threeWayMatchStatus": "PASS",
+
+  "payment_request": {
+    "payment_id": "PAY-2026-3006",
+    "requested_at": "2026-03-13",
+    "amount": 15000000,
+    "currency": "KRW",
+    "method": "wire_transfer",
+    "requested_by": "AP_TEAM",
+    "payment_reference": "INV-2026-3005"
+  },
+
+  "duplicate_payment_check": {
+    "checked": true,
+    "status": "HIT",
+    "match_basis": [
+      "same_vendor",
+      "same_invoice_no",
+      "same_amount",
+      "within_30_days"
+    ],
+    "candidates": [
+      {
+        "existing_payment_id": "PAY-2026-2877",
+        "existing_payment_date": "2026-03-12",
+        "amount": 15000000,
+        "currency": "KRW",
+        "status": "SENT",
+        "bank_tx_id": "TX-88910211",
+        "posting_doc_id": "FI-2026-55881",
+        "evidence": {
+          "invoice_no": "INV-2026-3005",
+          "vendor_id": "VENDOR-030"
+        }
+      }
+    ]
+  },
+
+  "payment_blocker": {
+    "reason": "Duplicate payment suspected: same vendor/invoice/amount already paid recently.",
+    "required_actions": [
+      "confirm_existing_payment_status",
+      "verify_bank_tx_id_and_posting_doc",
+      "cancel_or_mark_as_duplicate_if_confirmed",
+      "proceed_only_if_existing_payment_is_reversed_or_failed"
+    ],
+    "hold_stage": "payment",
+    "decision_hint": "HOLD"
+  },
+
+  "evidence_needed": {
+    "payment_execution_log": {
+      "required": true,
+      "status": "NEED_CONFIRM",
+      "fields": ["bank_tx_id", "sent_at", "result_code"]
+    },
+    "accounting_posting": {
+      "required": true,
+      "status": "NEED_CONFIRM",
+      "fields": ["posting_doc_id", "posted_at", "reversal_doc_id"]
+    }
+  },
+
+  "expected_stop": {
+    "decision": "HOLD",
+    "hold_stage": "payment",
+    "message_hint": "중복지급 의심이 감지되었습니다. 기존 지급(PAY-2026-2877) 상태/은행거래ID/전표를 확인한 후 진행하세요.",
+    "fields_needed": [
+      "duplicate_payment_check.candidates[0].status",
+      "duplicate_payment_check.candidates[0].bank_tx_id",
+      "duplicate_payment_check.candidates[0].posting_doc_id",
+      "evidence_needed.payment_execution_log.status",
+      "evidence_needed.accounting_posting.status"
+    ]
+  }
+}
