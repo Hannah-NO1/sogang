@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Literal, Optional, cast, Tuple
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from app.core.prompt_store import PromptStore
 from app.core.rule_engine import RuleEngine, RuleHit  # type: ignore
 from app.core.audit_store import append_audit_event  # type: ignore
 
@@ -29,6 +30,8 @@ Stage = Literal[
     "payment",
     "done",
 ]
+
+_prompt_store = PromptStore()
 
 # ✅ “handoff 이후(청구/지급 구간)” 정의: 이 구간은 다른 프롬프트/에이전트로 동작 "보이게"
 POST_HANDOFF_STAGES: set[str] = {"invoice", "match_3way", "billing_ok", "payment", "done"}
@@ -268,23 +271,10 @@ def _llm_model_name() -> str:
 
 
 def _build_system_prompt(*, current_stage: Stage) -> str:
-    if current_stage in POST_HANDOFF_STAGES:
-        return (
-            "You are the Accounting & Payment Agent for a procurement P2P workflow.\n"
-            "Focus on invoice validation, 3-way match, billing readiness, and payment controls.\n"
-            "Separation of Duties (SoD): the person/role who requests/approves must be different from the payer.\n"
-            "Prefer STOP (ASK/HOLD/BLOCK) if required evidence or controls are missing.\n"
-            "Return STRICT JSON ONLY. No markdown.\n"
-            "If mode=choose_next: pick next_stage from allowed_next ONLY.\n"
-            "If mode=explain_decision: do not change next_stage; only provide a short reason.\n"
-        )
+    agent_key = "accounting_payment" if current_stage in POST_HANDOFF_STAGES else "default"
+    system = _prompt_store.get_system(agent_key)
+    return system
 
-    return (
-        "You are a procurement P2P workflow decision assistant.\n"
-        "Return STRICT JSON ONLY. No markdown.\n"
-        "If mode=choose_next: pick next_stage from allowed_next ONLY.\n"
-        "If mode=explain_decision: do not change next_stage; only provide a short reason.\n"
-    )
 
 
 def _llm_choose_next_stage_or_reason(
