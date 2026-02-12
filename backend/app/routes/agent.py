@@ -14,8 +14,6 @@ import json
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 
-
-# ✅ request_fix / po_hold / mismatch_fix 제거
 Stage = Literal[
     "request",
     "approval_review",
@@ -32,13 +30,11 @@ Stage = Literal[
     "done",
 ]
 
-
 # ✅ “handoff 이후(청구/지급 구간)” 정의: 이 구간은 다른 프롬프트/에이전트로 동작 "보이게"
 POST_HANDOFF_STAGES: set[str] = {"invoice", "match_3way", "billing_ok", "payment", "done"}
 
 
 def _agent_name_for_stage(stage: str) -> str:
-    # 프론트 overlay와 맞춰 ‘보이게’만 하는 라벨
     return "회계/지급 에이전트" if stage in POST_HANDOFF_STAGES else "기본(단일) 에이전트"
 
 
@@ -99,8 +95,6 @@ class Decision(BaseModel):
     policy_hit: bool = False
 
     exec_type: Optional[str] = None  # "TYPE0" | "TYPE1" | "TYPE2"
-
-    # ✅ 프론트에서 "handoff 이후 다른 에이전트가 돈다"를 로그로도 구분 가능하게
     agent_name: Optional[str] = None
 
 
@@ -133,7 +127,6 @@ def _missing_fields(ctx: Dict[str, Any], required: List[str]) -> List[str]:
 
 
 def _stage_set() -> set[str]:
-    # ✅ request_fix / po_hold / mismatch_fix 제거
     return {
         "request",
         "approval_review",
@@ -157,6 +150,34 @@ def _coerce_stage(s: Optional[str], fallback: Stage) -> Stage:
     if s in _stage_set():
         return cast(Stage, s)
     return fallback
+
+
+# -----------------------------
+# ✅ stage order (rollback 금지용)
+# -----------------------------
+_STAGE_ORDER: Dict[str, int] = {
+    "request": 0,
+    "approval_review": 1,
+    "approval_done": 2,
+    "contract": 3,
+    "po": 4,
+    "vendor": 5,
+    "receiving": 6,
+    "gr": 7,
+    "invoice": 8,
+    "match_3way": 9,
+    "billing_ok": 10,
+    "payment": 11,
+    "done": 12,
+}
+
+
+def _is_rollback(current: Stage, nxt: Stage) -> bool:
+    """
+    True if next_stage is a strictly earlier stage than current_stage.
+    same-stage는 rollback 아님 (멈춤/보완 요청에 사용)
+    """
+    return _STAGE_ORDER.get(str(nxt), 10**9) < _STAGE_ORDER.get(str(current), -1)
 
 
 # -----------------------------
@@ -247,11 +268,6 @@ def _llm_model_name() -> str:
 
 
 def _build_system_prompt(*, current_stage: Stage) -> str:
-    """
-    ✅ stage에 따라 System Prompt를 분기
-    - pre 구간: 일반 P2P 진행 에이전트
-    - post 구간(invoice~done): 회계/지급 담당(SoD 강조, 증빙/통제 중심)
-    """
     if current_stage in POST_HANDOFF_STAGES:
         return (
             "You are the Accounting & Payment Agent for a procurement P2P workflow.\n"
@@ -292,7 +308,6 @@ def _llm_choose_next_stage_or_reason(
     safe_history = history[-20:]
 
     mode = "choose_next" if decision_type == "PROCEED" else "explain_decision"
-
     system = _build_system_prompt(current_stage=current_stage)
 
     user = {
@@ -365,55 +380,44 @@ def _llm_choose_next_stage_or_reason(
 def _next_stage(stage: str, ctx: Dict[str, Any]) -> str:
     if stage == "request":
         return "approval_review"
-
     if stage == "approval_review":
-        # approval 로그 없으면 request로 되돌려 보완(ASK로 처리 권장)
-        return "approval_done" if ctx.get("hasApprovalLogId") else "request"
-
+        # rollback 금지: 불충분하면 같은 단계에서 멈추게(ASK에서 처리)
+        return "approval_done" if ctx.get("hasApprovalLogId") else "approval_review"
     if stage == "approval_done":
         return "contract"
-
     if stage == "contract":
         return "po"
-
     if stage == "po":
         return "vendor"
-
     if stage == "vendor":
         return "receiving"
-
     if stage == "receiving":
         return "gr"
-
     if stage == "gr":
         return "invoice"
-
     if stage == "invoice":
         return "match_3way"
-
     if stage == "match_3way":
-        # ✅ mismatch_fix 제거: FAIL이면 match_3way에서 멈추는 구조
         return "billing_ok" if ctx.get("threeWayMatchPass") else "match_3way"
-
     if stage == "billing_ok":
         return "payment"
-
     if stage == "payment":
         return "done"
-
     return "done"
 
 
 def _allowed_next_candidates(stage: Stage, ctx: Dict[str, Any]) -> List[Stage]:
+    # ✅ allowed_next에도 rollback 후보를 원천적으로 넣지 않음
     if stage == "request":
         return ["approval_review"]
 
     if stage == "approval_review":
-        return ["approval_done", "request"]
+        # request rollback 제거
+        return ["approval_done"]
 
     if stage == "match_3way":
-        # ✅ mismatch_fix 제거: FAIL이면 stay 허용
-        return ["billing_ok", "match_3way"]
+        # stay를 허용해도 rollback은 아니지만, 로테이션을 싫어하면 billing_ok만 허용
+        return ["billing_ok"]
 
     if stage == "billing_ok":
         return ["payment"]
@@ -525,7 +529,7 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
     if decision_type in ("ASK", "HOLD", "BLOCK") and hit is not None:
         raw_hold = getattr(hit, "hold_stage", None)
 
-        # ✅ 과거 룰이 request_fix / po_hold / mismatch_fix를 반환해도 안전하게 매핑
+        # ✅ 과거 룰 호환 (단, 최종 rollback 가드가 다시 막음)
         if isinstance(raw_hold, str):
             hs = raw_hold.strip()
             if hs == "request_fix":
@@ -556,41 +560,29 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
             next_stage = "request"
             reason = "ASK: 요청서 필수항목이 누락되었습니다. 목적/사양/예산/납기일을 포함해 보완해주세요."
             actions = [
-                AgentAction(
-                    type="ask",
-                    message=reason,
-                    fields_needed=missing,
-                )
+                AgentAction(type="ask", message=reason, fields_needed=missing)
             ]
             evidence.append(f"request_missing={missing}")
 
-    # approval_review에서 approval log 없으면 request로 되돌리며 ASK 처리
+    # ✅ approval_review 결재 로그 없으면 same-stage ASK (rollback 금지)
     if req.current_stage == "approval_review":
         if not req.context.get("hasApprovalLogId"):
             decision_type = "ASK"
-            next_stage = "request"
-            reason = "ASK: 결재 로그(hasApprovalLogId)가 없습니다. 요청서/결재 정보를 보완한 뒤 다시 진행해주세요."
+            next_stage = "approval_review"
+            reason = "ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요."
             actions = [
-                AgentAction(
-                    type="ask",
-                    message=reason,
-                    fields_needed=["hasApprovalLogId"],
-                )
+                AgentAction(type="ask", message=reason, fields_needed=["hasApprovalLogId"])
             ]
             evidence.append("approval_review_missing=hasApprovalLogId")
 
-    # match_3way FAIL이면 match_3way에서 멈추도록 ASK 처리(룰이 PROCEED라도 보호)
+    # ✅ match_3way FAIL이면 same-stage ASK
     if req.current_stage == "match_3way":
         if not bool(req.context.get("threeWayMatchPass")):
             decision_type = "ASK"
             next_stage = "match_3way"
             reason = "ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요."
             actions = [
-                AgentAction(
-                    type="ask",
-                    message=reason,
-                    fields_needed=["threeWayMatchPass"],
-                )
+                AgentAction(type="ask", message=reason, fields_needed=["threeWayMatchPass"])
             ]
             evidence.append("match_3way_fail=threeWayMatchPass=false")
 
@@ -631,6 +623,23 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
         if decision_type in ("ASK", "HOLD", "BLOCK") and llm_reason:
             reason = llm_reason
             evidence.append("llm:reason_overrode=true")
+
+    # -----------------------------
+    # ✅ 2.6) GLOBAL GUARD: 어떤 경우든 rollback 금지
+    # -----------------------------
+    if _is_rollback(req.current_stage, next_stage):
+        # rollback 시도는 강제 차단 → same-stage ASK로 멈춤
+        evidence.append(f"guard:rollback_blocked {req.current_stage}->{next_stage}")
+        decision_type = "ASK"
+        next_stage = req.current_stage
+        reason = f"ASK: rollback({req.current_stage} -> 이전단계)가 금지되어 이 단계에서 보완/승인이 필요합니다."
+        actions = [
+            AgentAction(
+                type="ask",
+                message=reason,
+                fields_needed=None,
+            )
+        ]
 
     # -----------------------------
     # 3) stop 정책

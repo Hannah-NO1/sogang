@@ -1,0 +1,4 @@
+﻿type_a,type_b,a_same,a_diff,b_same,b_diff,fisher_pvalue
+Type-0,Type-1,7,0,15,0,1.0
+Type-0,Type-2,7,0,2,0,1.0
+Type-1,Type-2,15,0,2,0,1.0

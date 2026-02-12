@@ -1,0 +1,4 @@
+﻿scenario_type,scenarios,runs_total,same_runs,diff_runs,same_ratio,wilson_lo,wilson_hi,same_ratio_pct,wilson_lo_pct,wilson_hi_pct
+Type-0,7,7,7,0,1.0,0.6456695649333126,1.0,100.0,64.57,100.0
+Type-1,15,15,15,0,1.0,0.7961166989641515,1.0,100.0,79.61,100.0
+Type-2,2,2,2,0,1.0,0.34238022750665303,1.0,100.0,34.24,100.0
