@@ -1,0 +1,45 @@
+audit_events_S07.jsonl stage/decision_type/reason
+=================================================
+rows: 40
+
+          stage decision_type                                                             reason
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.
+        request       PROCEED                             transition: request -> approval_review
+approval_review           ASK ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요.

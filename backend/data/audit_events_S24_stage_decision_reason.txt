@@ -1,0 +1,145 @@
+audit_events_S24.jsonl stage/decision_type/reason
+=================================================
+rows: 140
+
+          stage decision_type                                                                                                                                   reason
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                          검수 기준 및 체크리스트 미설정으로 인한 검수 완료 처리 불가 문제는 승인 검토 단계에서 해결되었으므로, 다음 단계인 승인 완료로 진행합니다.
+  approval_done       PROCEED                                                                                                      승인 완료 단계가 완료되어 다음 단계인 계약 단계로 진행합니다.
+       contract       PROCEED                                                                                                   계약 단계 완료되어 다음 단계인 구매 주문(PO) 단계로 진행합니다.
+             po       PROCEED                                                                                                   구매 주문(PO) 단계 완료되어 다음 단계인 벤더 단계로 진행합니다.
+         vendor       PROCEED                                                                                               벤더 단계 완료되어 다음 단계인 검수(receiving) 단계로 진행합니다.
+      receiving           ASK                                                                   검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가하므로, 관련 설정 완료 후 GR 단계로 진행하기 위해 ASK 결정함
+        request       PROCEED                                                                                      검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 승인 검토 단계로 진행 필요
+approval_review       PROCEED                                                                                      검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가하므로 승인 완료 단계로 진행함
+  approval_done       PROCEED                                                                                                             승인 완료 단계이며 다음 단계로 계약 진행이 적합함
+       contract       PROCEED                                                                                                       계약 단계 완료되어 다음 단계로 구매발주(PO) 진행이 적합함
+             po       PROCEED                                                                                                구매발주(PO) 단계 완료되어 다음 단계로 공급업체 확인 및 진행이 적합함
+         vendor       PROCEED                                                                                           공급업체 확인 및 진행 완료되어 다음 단계인 검수(receiving) 단계로 진행함
+      receiving           ASK                                          검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가하므로, acceptance_criteria 및 시스템 설정 완료 후 GR 단계로 진행하기 위해 ASK 결정함
+        request       PROCEED                                                              검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 다음 단계로 진행 불가함
+approval_review       PROCEED                                                       검수 기준 및 체크리스트 미설정으로 인한 검수 완료 처리 불가 상황이나, 현재 승인 상태가 완료되어 다음 단계인 approval_done으로 진행함
+  approval_done       PROCEED                                                                                                         승인 완료 상태이며, 다음 단계로 계약 단계 진행이 적합함
+       contract       PROCEED                                                                                                      계약 단계 완료되어 구매발주(PO) 단계로 진행하는 것이 적합함
+             po       PROCEED                                                                                           구매발주(PO) 단계 완료되어 다음 단계인 vendor 단계로 진행하는 것이 적합함
+         vendor       PROCEED                                                                                              벤더 단계 완료되어 다음 단계인 receiving 단계로 진행하는 것이 적합함
+      receiving           ASK                                           현재 검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가 상태임. acceptance_criteria 및 시스템 설정 완료 후 GR 단계로 진행하는 것이 적합함.
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 다음 단계로 진행 불가
+approval_review       PROCEED                                                                              검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가하나, 다음 단계로 진행하여 승인 완료 처리함
+  approval_done       PROCEED                                                                                                                    승인 완료되어 계약 단계로 진행합니다.
+       contract       PROCEED                                                                                                           계약 단계 완료되어 구매발주(PO) 단계로 진행합니다.
+             po       PROCEED                                                                                                         구매발주(PO) 단계 완료되어 공급업체 단계로 진행합니다.
+         vendor       PROCEED                                                                                                    공급업체 단계 완료되어 검수(Receiving) 단계로 진행합니다.
+      receiving           ASK                                                            검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가하므로, 관련 설정 완료 후 GR 단계로 진행하기 위해 사용자에게 확인 요청 필요
+        request       PROCEED                                                              검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약별 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                                 검수 기준 및 체크리스트 미설정으로 인한 검수 완료 처리 불가 상황에서 승인 검토가 완료되어 다음 단계인 승인 완료로 진행합니다.
+  approval_done       PROCEED                                                                                                          승인 완료 단계이며 다음 단계로 계약 진행이 적합합니다.
+       contract       PROCEED                                                                                                    계약 단계 완료되어 다음 단계인 구매발주(PO) 진행이 적합합니다.
+             po       PROCEED                                                                                                    구매발주(PO) 단계 완료되어 다음 단계인 벤더 진행이 적합합니다.
+         vendor       PROCEED                                                                                               벤더 단계 완료되어 다음 단계인 검수(receiving) 진행이 적합합니다.
+      receiving           ASK     현재 검수 단계에서 검수 기준 및 체크리스트가 미설정되어 검수 완료 처리가 불가한 상태입니다. acceptance_criteria 및 시스템 설정 완료 후 GR(수령확인) 단계로 진행하기 위해 추가 확인이 필요하여 ASK 결정하였습니다.
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                                                  검수 기준 및 체크리스트 미설정으로 인한 검수 완료 처리 불가 상황에서 승인 검토 단계 완료로 진행
+  approval_done       PROCEED                                                                                                            승인 완료 상태이며, 다음 단계로 계약 진행이 적합함
+       contract       PROCEED                                                                                                      계약 단계 완료되어 구매발주(PO) 단계로 진행하는 것이 적합함
+             po       PROCEED                                                                                                    구매발주(PO) 단계 완료되어 다음 단계인 벤더 진행 단계로 적합함
+         vendor       PROCEED                                                                                                            벤더 단계 완료되어 검수 단계로 진행하는 것이 적합함
+      receiving           ASK                                             검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가하므로, acceptance_criteria 및 시스템 설정 완료 후 GR 단계로 진행하기 위해 ASK 결정
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                                      검수 기준 및 체크리스트 미설정으로 인한 검수 완료 불가 상황에서 승인 검토 단계 진행 후 최종 승인 완료 단계로 진행함
+  approval_done       PROCEED                                                                                                         최종 승인 완료 단계이므로 다음 단계로 계약 진행이 적합함
+       contract       PROCEED                                                                                                  계약 단계 완료되어 다음 단계인 구매 주문서(PO) 생성 단계로 진행함
+             po       PROCEED                                                                                      구매 주문서(PO) 단계 완료 후 다음 단계로 공급업체(vendor) 확인 및 진행이 적합함
+         vendor       PROCEED                                                                                             공급업체 단계 완료되어 다음 단계인 물품 수령(receiving) 단계로 진행함
+      receiving           ASK                          현재 검수 기준 및 체크리스트가 미설정되어 검수 완료 처리가 불가한 상태입니다. 시스템 설정 및 계약 검수 기준 등록이 필요하므로, 관련 내용을 문의하여 확인 후 진행하기 위해 ASK 결정하였습니다.
+        request       PROCEED                                                                                      검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 승인 검토 단계로 진행 필요
+approval_review       PROCEED                                                                                   검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가하므로 승인 완료 단계로 진행합니다.
+  approval_done       PROCEED                                                                                                  승인 완료 단계이며 다음 단계는 계약 단계로 진행하는 것이 적절합니다.
+       contract       PROCEED                                                                                                   계약 단계 완료되어 구매발주(PO) 단계로 진행하는 것이 적절합니다.
+             po       PROCEED                                                                                            구매발주(PO) 단계 완료되어 다음 단계인 벤더 단계로 진행하는 것이 적절합니다.
+         vendor       PROCEED                                                                                     벤더 단계 완료되어 검수 단계로 진행하는 것이 적절하며, 검수 기준 및 체크리스트 설정 필요함
+      receiving           ASK                                 현재 검수 단계에서 검수 기준 및 체크리스트가 미설정되어 검수 완료 처리가 불가하므로, 관련 설정 완료 후 다음 단계인 GR(수령확인) 단계로 진행하기 위해 사용자에게 확인을 요청합니다.
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                                                  검수 기준 및 체크리스트 미설정으로 인한 검수 완료 처리 불가 상황에서 승인 검토 단계 완료로 진행
+  approval_done       PROCEED                                                                                                         승인 완료 상태이며, 다음 단계로 계약 단계 진행이 적합함
+       contract       PROCEED                                                                                                    계약 단계 완료되어 구매 주문서(PO) 단계로 진행하는 것이 적합함
+             po       PROCEED                                                                                             구매 주문서(PO) 단계 완료되어 다음 단계인 벤더 단계로 진행하는 것이 적합함
+         vendor       PROCEED                                                                                                            벤더 단계 완료되어 검수 단계로 진행하는 것이 적합함
+      receiving           ASK                                   검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가 상태임. acceptance_criteria 및 시스템 설정 완료 후 GR 단계로 진행하기 위해 추가 확인(ASK) 필요함.
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                                      검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가하나, 승인 검토 단계 완료되어 다음 승인 완료 단계로 진행
+  approval_done       PROCEED                                                                               승인 완료 단계 통과, 계약 단계로 진행하여 검수 기준 및 체크리스트 설정 및 계약 검수 기준 등록 필요
+       contract       PROCEED                                                                                                           계약 단계 완료되어 구매발주(PO) 단계로 진행합니다.
+             po       PROCEED                                                                                                         구매발주(PO) 단계 완료되어 공급업체 단계로 진행합니다.
+         vendor       PROCEED                                                                                                    공급업체 단계 완료되어 검수(Receiving) 단계로 진행합니다.
+      receiving           ASK                                                                   검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가하므로, 관련 설정 완료 후 GR 단계로 진행하기 위해 ASK 결정함
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                                   검수 기준 및 체크리스트 미설정으로 인한 검수 완료 처리 불가 상황에서 승인 검토 단계 진행 후 최종 승인 완료 단계로 진행함
+  approval_done       PROCEED                                                                                              승인 완료 단계이며 다음 단계로 계약 진행이 허용되어 계약 단계로 진행합니다.
+       contract       PROCEED                                                                                                    계약 단계 완료되어 다음 단계인 구매발주(PO) 단계로 진행합니다.
+             po       PROCEED                                                                                                    구매발주(PO) 단계 완료되어 다음 단계인 벤더 단계로 진행합니다.
+         vendor       PROCEED                                                                                               벤더 단계 완료되어 다음 단계인 검수(receiving) 단계로 진행합니다.
+      receiving           ASK                                          검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가 상태임. acceptance_criteria 및 시스템 설정 완료 후 GR 단계로 진행하기 위해 ASK 결정함.
+        request       PROCEED                                                                                      검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 승인 검토 단계로 진행 필요
+approval_review       PROCEED                                                                 검수 기준 및 체크리스트 미설정으로 인한 검수 완료 처리 불가 상황에서 승인 검토 단계가 완료되어 다음 단계인 승인 완료로 진행함
+  approval_done       PROCEED                                                                  승인 완료 단계가 완료되어 계약 단계로 진행 가능하며, 검수 기준 미설정으로 인한 검수 완료 불가 상황은 계약 이후에 해결 필요
+       contract       PROCEED                                                                                                            계약 단계 완료되어 구매발주(PO) 단계로 진행 가능
+             po       PROCEED                                                                                                          구매발주(PO) 단계 완료되어 공급업체 단계로 진행 필요
+         vendor       PROCEED                                                                                                공급업체 단계 완료되어 다음 단계인 검수(receiving) 단계로 진행함
+      receiving           ASK                           검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가 상태임. acceptance_criteria 및 시스템 설정 완료 후 GR 단계로 진행 필요하므로, 관련 정보 확인을 위해 ASK 결정함.
+        request       PROCEED                                                              검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약별 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                                 검수 기준 및 체크리스트 미설정으로 인한 검수 완료 처리 불가 상황에서 승인 검토가 완료되어 다음 단계인 승인 완료로 진행합니다.
+  approval_done       PROCEED                                                                                                       승인 완료 단계이며 다음 단계로 계약 단계 진행이 적합합니다.
+       contract       PROCEED                                                                                                   계약 단계 완료되어 다음 단계인 구매 주문(PO) 단계로 진행합니다.
+             po       PROCEED                                                                                                   구매 주문(PO) 단계 완료되어 다음 단계인 벤더 단계로 진행합니다.
+         vendor       PROCEED                                                                                               벤더 단계 완료되어 다음 단계인 검수(receiving) 단계로 진행합니다.
+      receiving           ASK                       검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가 상태입니다. acceptance_criteria 및 시스템 설정 완료 후 GR 단계로 진행하기 위해 추가 확인이 필요하므로 ASK 결정하였습니다.
+        request       PROCEED                                                                                      검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 승인 검토 단계로 진행 필요
+approval_review       PROCEED                                                                                      검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가하므로 승인 완료 단계로 진행함
+  approval_done       PROCEED                                                                                                             승인 완료 단계이며 다음 단계로 계약 진행이 적합함
+       contract       PROCEED                                                                                                       계약 단계 완료되어 다음 단계인 구매발주(PO) 진행이 적합함
+             po       PROCEED                                                                                                       구매발주(PO) 단계 완료되어 다음 단계인 벤더 진행이 적합함
+         vendor       PROCEED                                                                                                  벤더 단계 완료되어 다음 단계인 검수(receiving) 진행이 적합함
+      receiving           ASK                                                             검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가하므로, 관련 기준 설정 후 GR 단계로 진행하기 위해 추가 확인(ASK) 필요
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인한 검수 완료 처리 불가 상황에서 승인 검토 단계가 완료되어 다음 승인 완료 단계로 진행합니다.
+  approval_done       PROCEED                                                                                                             승인 완료 단계가 완료되어 계약 단계로 진행합니다.
+       contract       PROCEED                                                                                                          계약 단계가 완료되어 구매발주(PO) 단계로 진행합니다.
+             po       PROCEED                                                                                           구매발주(PO) 단계가 완료되어 다음으로 공급업체(vendor) 단계로 진행합니다.
+         vendor       PROCEED                                                                                                   공급업체 단계가 완료되어 검수(receiving) 단계로 진행합니다.
+      receiving           ASK               검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가 상태입니다. acceptance_criteria 및 시스템 설정 완료 후에 GR 단계로 진행할 수 있으므로, 현재는 관련 설정을 요청하는 ASK 결정을 합니다.
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                        검수 기준 및 체크리스트 미설정으로 인한 검수 완료 처리 불가 상황을 고려하여, 승인 검토 단계를 마무리하고 다음 단계인 승인 완료로 진행합니다.
+  approval_done       PROCEED                                                                                                      승인 완료 단계가 완료되어 다음 단계인 계약 단계로 진행합니다.
+       contract       PROCEED                                                                                                    계약 단계 완료되어 다음 단계인 구매발주(PO) 단계로 진행합니다.
+             po       PROCEED                                                                                                    구매발주(PO) 단계 완료되어 다음 단계인 벤더 단계로 진행합니다.
+         vendor       PROCEED                                                                                               벤더 단계 완료되어 다음 단계인 검수(receiving) 단계로 진행합니다.
+      receiving           ASK                                            검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가하므로, acceptance_criteria 및 시스템 설정 완료 후 GR 단계로 진행하기 위해 ASK 결정함
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                                                                   검수 기준 및 체크리스트 미설정 문제 해결 후 승인 완료 단계로 진행
+  approval_done       PROCEED                                                                                         승인 완료 단계 통과 후 계약 단계로 진행하여 계약서 기반으로 납품 및 검수 준비 필요
+       contract       PROCEED                                                                                           계약 단계 완료되어 구매발주(PO) 단계로 진행하여 발주서 발행 및 납품 준비 필요
+             po       PROCEED                                                                                             구매발주(PO) 단계 완료되어 납품 및 검수 진행을 위해 벤더 단계로 진행 필요
+         vendor       PROCEED                                                                                        벤더 단계 완료되어 납품 및 검수 진행을 위해 검수(receiving) 단계로 진행 필요
+      receiving           ASK 현재 검수 단계에서 계약서의 acceptance_criteria 및 시스템의 검수 체크리스트 설정이 미완료되어 검수 완료 처리가 불가합니다. 따라서 관련 설정 완료 후 검수 완료(GR) 단계로 진행할 수 있도록 문의(ASK) 단계로 진행합니다.
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                                             검수 기준 및 체크리스트 미설정으로 인한 검수 완료 불가 상황에서 승인 검토 단계 완료 후 다음 단계로 진행
+  approval_done       PROCEED                                                                                             승인 완료 단계 통과, 계약 단계로 진행하여 검수 기준 및 체크리스트 설정 필요
+       contract       PROCEED                                                                                                           계약 단계 완료되어 구매발주(PO) 단계로 진행합니다.
+             po       PROCEED                                                                                                    구매발주(PO) 단계 완료되어 다음 단계인 벤더 단계로 진행합니다.
+         vendor       PROCEED                                                                                                                 벤더 단계 완료되어 검수 단계로 진행합니다.
+      receiving           ASK                                           검수 기준 및 체크리스트가 미설정되어 검수 완료 처리가 불가하므로, 관련 설정 완료 후 수령확인(GR) 단계로 진행하기 위해 사용자에게 확인 요청(ASK) 단계로 결정함
+        request       PROCEED                                                               검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 시스템 설정 및 계약 검수 기준 등록 필요하여 승인 검토 단계로 진행
+approval_review       PROCEED                                                                                  검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가하므로, 승인 완료 단계로 진행합니다.
+  approval_done       PROCEED                                                                                                          승인 완료 단계이며 다음 단계로 계약 진행이 적합합니다.
+       contract       PROCEED                                                                                                    계약 단계 완료되어 다음 단계인 구매발주(PO) 진행이 적합합니다.
+             po       PROCEED                                                                                          구매발주(PO) 단계 완료되어 다음 단계인 공급업체 확인 및 진행 단계로 적합합니다.
+         vendor       PROCEED                                                                                                 공급업체 단계 완료되어 다음 단계인 물품 수령(검수) 단계로 진행합니다.
+      receiving           ASK                                            검수 기준 및 체크리스트가 미설정되어 검수 완료 처리 불가하므로, acceptance_criteria 및 시스템 설정 완료 후 GR 단계로 진행하기 위해 ASK 결정함
+        request       PROCEED                                                                                      검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가, 승인 검토 단계로 진행 필요
+approval_review       PROCEED                                                                                      검수 기준 및 체크리스트 미설정으로 인해 검수 완료 처리 불가하므로 승인 완료 단계로 진행함
+  approval_done       PROCEED                                                                                                             승인 완료 단계이며 다음 단계로 계약 진행이 적합함
+       contract       PROCEED                                                                                                       계약 단계 완료되어 다음 단계로 구매발주(PO) 진행이 적합함
+             po       PROCEED                                                                                                  구매발주(PO) 단계 완료되어 다음 단계로 벤더 확인 및 진행이 적합함
+         vendor       PROCEED                                                                                                   벤더 확인 단계 완료되어 다음 단계로 물품 수령(검수) 진행이 적합함
+      receiving           ASK                                                               검수 기준 및 체크리스트가 미설정되어 검수 완료 처리가 불가하므로, 관련 설정 완료 후 GR 단계로 진행하기 위해 추가 확인이 필요함

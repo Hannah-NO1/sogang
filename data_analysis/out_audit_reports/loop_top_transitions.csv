@@ -1,16 +1,5 @@
 scenario_id,transition,repeat_count
-S29,match_3way->match_3way,28
 S02,request->request,19
 S03,request->request,19
 S04,request->request,19
-S05,request->request,19
-S06,request->request,19
-S07,request->request,19
 S08,request->request,19
-S20,request->approval_review,4
-S29,request->approval_review,4
-S30,match_3way->match_3way,4
-S23,request->approval_review,3
-S30,request->approval_review,3
-S16,request->approval_review,2
-S17,request->approval_review,2

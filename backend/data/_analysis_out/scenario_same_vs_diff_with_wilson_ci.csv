@@ -3,23 +3,23 @@ S01,Type-1,1,modal_actual_path,request -> approval_review -> approval_done -> co
 S02,Type-0,1,modal_actual_path,request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S03,Type-1,1,modal_actual_path,request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S04,Type-1,1,modal_actual_path,request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
-S05,Type-1,1,modal_actual_path,request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
-S06,Type-2,1,modal_actual_path,request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
-S07,Type-0,1,modal_actual_path,request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
+S05,Type-1,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
+S06,Type-2,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
+S07,Type-0,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S08,Type-1,1,modal_actual_path,request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S09,Type-1,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S11,Type-1,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
-S13,Type-1,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
+S13,Type-1,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> gr -> invoice -> match_3way -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S14,Type-1,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S15,Type-0,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> gr -> invoice -> match_3way -> billing_ok -> payment -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S16,Type-1,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
-S17,Type-1,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
+S17,Type-1,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S18,Type-0,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
-S20,Type-1,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
-S22,Type-0,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
-S23,Type-1,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
+S20,Type-1,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> gr -> invoice -> match_3way -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
+S22,Type-0,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> gr -> invoice -> match_3way -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
+S23,Type-1,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> gr -> invoice -> match_3way -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S24,Type-1,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S26,Type-0,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> gr -> invoice -> match_3way -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S27,Type-0,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> gr -> invoice -> match_3way -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
-S29,Type-2,1,modal_actual_path,request -> approval_review -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
+S29,Type-2,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> gr -> invoice -> match_3way -> billing_ok -> payment -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0
 S30,Type-1,1,modal_actual_path,request -> approval_review -> approval_done -> contract -> po -> vendor -> receiving -> gr -> invoice -> match_3way -> billing_ok -> payment -> request,1,0,1,1.0,0.20654931437723745,1.0,100.0,20.65,100.0

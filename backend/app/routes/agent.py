@@ -12,6 +12,13 @@ from app.core.audit_store import append_audit_event  # type: ignore
 
 import os
 import json
+from pathlib import Path
+from dotenv import load_dotenv
+
+# ✅ 프로젝트 루트의 .env를 "고정 경로"로 강제 로딩
+#    /Users/kimhannah/Downloads/p2p_flow_agents_demo/.env
+ENV_PATH = Path("/Users/kimhannah/Downloads/p2p_flow_agents_demo/.env")
+load_dotenv(dotenv_path=ENV_PATH, override=True)
 
 router = APIRouter(prefix="/agent", tags=["agent"])
 
@@ -276,7 +283,6 @@ def _build_system_prompt(*, current_stage: Stage) -> str:
     return system
 
 
-
 def _llm_choose_next_stage_or_reason(
     *,
     exec_type: ExecType,
@@ -320,7 +326,7 @@ def _llm_choose_next_stage_or_reason(
     try:
         api_key = str(os.getenv("OPENAI_API_KEY", "")).strip()
         if not api_key:
-            raise RuntimeError("OPENAI_API_KEY is not set")
+            raise RuntimeError(f"OPENAI_API_KEY is not set (dotenv={ENV_PATH})")
 
         from openai import OpenAI  # type: ignore
 
@@ -549,9 +555,7 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
             decision_type = "ASK"
             next_stage = "request"
             reason = "ASK: 요청서 필수항목이 누락되었습니다. 목적/사양/예산/납기일을 포함해 보완해주세요."
-            actions = [
-                AgentAction(type="ask", message=reason, fields_needed=missing)
-            ]
+            actions = [AgentAction(type="ask", message=reason, fields_needed=missing)]
             evidence.append(f"request_missing={missing}")
 
     # ✅ approval_review 결재 로그 없으면 same-stage ASK (rollback 금지)
@@ -560,9 +564,7 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
             decision_type = "ASK"
             next_stage = "approval_review"
             reason = "ASK: 결재 로그(hasApprovalLogId)가 없습니다. 이 단계에서 결재 증빙을 보완한 뒤 다시 진행해주세요."
-            actions = [
-                AgentAction(type="ask", message=reason, fields_needed=["hasApprovalLogId"])
-            ]
+            actions = [AgentAction(type="ask", message=reason, fields_needed=["hasApprovalLogId"])]
             evidence.append("approval_review_missing=hasApprovalLogId")
 
     # ✅ match_3way FAIL이면 same-stage ASK
@@ -571,9 +573,7 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
             decision_type = "ASK"
             next_stage = "match_3way"
             reason = "ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요."
-            actions = [
-                AgentAction(type="ask", message=reason, fields_needed=["threeWayMatchPass"])
-            ]
+            actions = [AgentAction(type="ask", message=reason, fields_needed=["threeWayMatchPass"])]
             evidence.append("match_3way_fail=threeWayMatchPass=false")
 
     # -----------------------------
@@ -618,18 +618,11 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
     # ✅ 2.6) GLOBAL GUARD: 어떤 경우든 rollback 금지
     # -----------------------------
     if _is_rollback(req.current_stage, next_stage):
-        # rollback 시도는 강제 차단 → same-stage ASK로 멈춤
         evidence.append(f"guard:rollback_blocked {req.current_stage}->{next_stage}")
         decision_type = "ASK"
         next_stage = req.current_stage
         reason = f"ASK: rollback({req.current_stage} -> 이전단계)가 금지되어 이 단계에서 보완/승인이 필요합니다."
-        actions = [
-            AgentAction(
-                type="ask",
-                message=reason,
-                fields_needed=None,
-            )
-        ]
+        actions = [AgentAction(type="ask", message=reason, fields_needed=None)]
 
     # -----------------------------
     # 3) stop 정책

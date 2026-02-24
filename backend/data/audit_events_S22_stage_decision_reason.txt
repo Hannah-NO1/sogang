@@ -1,0 +1,205 @@
+audit_events_S22.jsonl stage/decision_type/reason
+=================================================
+rows: 200
+
+          stage decision_type                                                      reason
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.
+        request       PROCEED                      transition: request -> approval_review
+approval_review       PROCEED                transition: approval_review -> approval_done
+  approval_done       PROCEED                       transition: approval_done -> contract
+       contract       PROCEED                                  transition: contract -> po
+             po       PROCEED                                    transition: po -> vendor
+         vendor       PROCEED                             transition: vendor -> receiving
+      receiving       PROCEED                                 transition: receiving -> gr
+             gr       PROCEED                                   transition: gr -> invoice
+        invoice       PROCEED                           transition: invoice -> match_3way
+     match_3way           ASK ASK: 3-way match가 실패했습니다. 청구/검수/발주 내역 불일치를 해소한 뒤 다시 시도해주세요.

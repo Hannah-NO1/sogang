@@ -1,0 +1,245 @@
+audit_events_S15.jsonl stage/decision_type/reason
+=================================================
+rows: 240
+
+          stage decision_type                                       reason
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
+        request       PROCEED       transition: request -> approval_review
+approval_review       PROCEED transition: approval_review -> approval_done
+  approval_done       PROCEED        transition: approval_done -> contract
+       contract       PROCEED                   transition: contract -> po
+             po       PROCEED                     transition: po -> vendor
+         vendor       PROCEED              transition: vendor -> receiving
+      receiving       PROCEED                  transition: receiving -> gr
+             gr       PROCEED                    transition: gr -> invoice
+        invoice       PROCEED            transition: invoice -> match_3way
+     match_3way       PROCEED         transition: match_3way -> billing_ok
+     billing_ok       PROCEED            transition: billing_ok -> payment
+        payment       PROCEED                  transition: payment -> done
