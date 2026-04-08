@@ -1,4 +1,3 @@
-// frontend/src/App.tsx
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import ReactFlow, {
   Background,
@@ -28,7 +27,7 @@ type Stage =
   | "done";
 
 type AgentAction = {
-  type: string; // "ask" | "update" | "hold" | "block" | "proceed"
+  type: string;
   message?: string;
   fields?: string[];
   fields_needed?: string[];
@@ -50,7 +49,6 @@ type AgentStepResponse = {
     error?: string;
   };
 
-  // ✅ 백엔드 Decision 스키마에 맞춰 확장(호환)
   decision?: {
     allowed_next?: string[];
     llm_suggested_next?: string | null;
@@ -64,13 +62,14 @@ type AgentStepResponse = {
     checks?: any[];
     evidence?: string[];
 
-    type_selected?: number; // 0/1/2
+    type_selected?: number;
     type_reason?: string;
 
-    hits_count?: number; // (혹시 내려오면 표시)
+    hits_count?: number;
     policy_hit?: boolean;
 
     exec_type?: string | null;
+    agent_name?: string | null;
   };
 };
 
@@ -87,19 +86,29 @@ const DEFAULT_CTX: Record<string, any> = {
 };
 
 function AppInner() {
-  // ✅ 에이전트 2개로 “보이게” 만들기
-  // - 앞 구간(요청~GR): 기존 에이전트
-  // - 뒤 구간(Invoice~Done): 회계/지급 에이전트(요청하신 파일)
-  const agentSrcPre = "/agents/단일_에이전트.png";
-  const agentSrcPost = "/agents/회계_지급_에이전트.png"; // ✅ 실제 public/agents 아래 파일명과 일치해야 함
+  const agentSrcByStage = useCallback((stage: Stage) => {
+    if (stage === "request") return "/agents/요청_에이전트.png";
+    if (stage === "approval_review" || stage === "approval_done") return "/agents/승인_에이전트.png";
+    if (stage === "contract" || stage === "po" || stage === "vendor") return "/agents/구매_계약_에이전트.png";
+    if (stage === "receiving" || stage === "gr") return "/agents/검수_입고_에이전트.png";
+    if (stage === "invoice" || stage === "match_3way" || stage === "billing_ok" || stage === "payment") {
+      return "/agents/회계_지급_에이전트.png";
+    }
+    if (stage === "done") return "/agents/단일_에이전트.png";
+    return "/agents/단일_에이전트.png";
+  }, []);
 
-  // ✅ handoff 이후(=invoice부터)는 새 에이전트가 맡는다
-  const POST_HANDOFF_STAGES: Stage[] = ["invoice", "match_3way", "billing_ok", "payment", "done"];
-
-  const agentSrcByStage = useCallback(
-    (stage: Stage) => (POST_HANDOFF_STAGES.includes(stage) ? agentSrcPost : agentSrcPre),
-    [agentSrcPost, agentSrcPre]
-  );
+  const agentLabelByStage = useCallback((stage: Stage) => {
+    if (stage === "request") return "요청 에이전트";
+    if (stage === "approval_review" || stage === "approval_done") return "승인 에이전트";
+    if (stage === "contract" || stage === "po" || stage === "vendor") return "구매/계약 에이전트";
+    if (stage === "receiving" || stage === "gr") return "검수/입고 에이전트";
+    if (stage === "invoice" || stage === "match_3way" || stage === "billing_ok" || stage === "payment") {
+      return "회계/지급 에이전트";
+    }
+    if (stage === "done") return "감사 에이전트";
+    return "기본 에이전트";
+  }, []);
 
   const [activeNodeId, setActiveNodeId] = useState<Stage>("request");
   const [running, setRunning] = useState(false);
@@ -116,10 +125,9 @@ function AppInner() {
   const [ctxLoaded, setCtxLoaded] = useState<boolean>(false);
   const [ctxInfo, setCtxInfo] = useState<{ loadedAt: string; keys: string[] } | null>(null);
 
-  // ✅ 사람이 검증 가능한 로그를 위해 "Stop 조건"을 프론트에서도 명시적으로 적용
   const MAX_STEPS = 80;
-  const MAX_SAME_STAGE_REPEAT = 6; // 같은 stage에서 의미 없이 반복되는 경우 Stop
-  const MAX_SAME_TRANSITION_REPEAT = 4; // 같은 (A->B) 전이가 반복되면 Stop
+  const MAX_SAME_STAGE_REPEAT = 6;
+  const MAX_SAME_TRANSITION_REPEAT = 4;
 
   const ctxRef = useRef<Record<string, any>>({ ...DEFAULT_CTX });
   const historyRef = useRef<any[]>([]);
@@ -138,21 +146,16 @@ function AppInner() {
       { id: "request", position: { x: 0, y: 0 }, data: { label: "Request" } },
       { id: "approval_review", position: { x: 220, y: 0 }, data: { label: "Approval Review" } },
       { id: "approval_done", position: { x: 440, y: 0 }, data: { label: "Approval Done" } },
-
       { id: "contract", position: { x: 660, y: 0 }, data: { label: "Contract" } },
       { id: "po", position: { x: 880, y: 0 }, data: { label: "PO" } },
-
       { id: "vendor", position: { x: 1100, y: 0 }, data: { label: "Vendor" } },
       { id: "receiving", position: { x: 1320, y: 0 }, data: { label: "Receiving" } },
       { id: "gr", position: { x: 1540, y: 0 }, data: { label: "GR" } },
-
-      // ✅ handoff 지점(Invoice부터 새 에이전트)
-      { id: "invoice", position: { x: 1760, y: 0 }, data: { label: "Invoice (handoff)" } },
+      { id: "invoice", position: { x: 1760, y: 0 }, data: { label: "Invoice" } },
       { id: "match_3way", position: { x: 1980, y: 0 }, data: { label: "3-Way Match" } },
       { id: "billing_ok", position: { x: 2200, y: 0 }, data: { label: "Billing OK" } },
-
       { id: "payment", position: { x: 2420, y: 0 }, data: { label: "Payment" } },
-      { id: "done", position: { x: 2640, y: 0 }, data: { label: "Done" } },
+      { id: "done", position: { x: 2640, y: 0 }, data: { label: "Done / Audit" } },
     ],
     []
   );
@@ -161,19 +164,14 @@ function AppInner() {
     () => [
       { id: "e1", source: "request", target: "approval_review" },
       { id: "e2", source: "approval_review", target: "approval_done" },
-
       { id: "e5", source: "approval_done", target: "contract" },
       { id: "e6", source: "contract", target: "po" },
-
       { id: "e9", source: "po", target: "vendor" },
       { id: "e10", source: "vendor", target: "receiving" },
       { id: "e11", source: "receiving", target: "gr" },
-
       { id: "e12", source: "gr", target: "invoice" },
       { id: "e13", source: "invoice", target: "match_3way" },
       { id: "e14", source: "match_3way", target: "billing_ok" },
-
-      // ✅ mismatch_fix 제거: 실패 시 match_3way에서 ASK로 “멈추는” 구조
       { id: "e17", source: "billing_ok", target: "payment" },
       { id: "e18", source: "payment", target: "done" },
     ],
@@ -204,18 +202,24 @@ function AppInner() {
       throw new Error(`Failed to load ${url}: ${res.status} ${text}`);
     }
 
-    const j = (await res.json()) as Record<string, any>;
-    replaceContext(j);
-  }, [replaceContext]);
+    const raw = (await res.json()) as Record<string, any>;
+    const extractedCtx =
+      raw.context && typeof raw.context === "object" ? raw.context : raw;
 
-  // ----------------------------
-  // Backend API
-  // ----------------------------
+    replaceContext(extractedCtx);
+
+    const summary = raw.policy_rule?.summary;
+    if (!policyText && typeof summary === "string" && summary.trim()) {
+      setPolicyText(summary.trim());
+      pushLog("🧾 policy_rule.summary 를 policy_text 기본값으로 반영했습니다.");
+    }
+  }, [policyText, pushLog, replaceContext]);
+
   const startRun = async (): Promise<string> => {
     const res = await fetch("/api/runs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "single" }),
+      body: JSON.stringify({ payload: { mode: "single" } }),
     });
 
     if (!res.ok) {
@@ -251,9 +255,6 @@ function AppInner() {
     return res.json();
   };
 
-  // ----------------------------
-  // Human-readable log helpers
-  // ----------------------------
   const fmtType = (n?: number) => {
     if (n === 0) return "Type-0(즉시 Stop/차단)";
     if (n === 1) return "Type-1(단건/규칙 기반)";
@@ -263,11 +264,9 @@ function AppInner() {
   };
 
   const extractStopKind = (resp: AgentStepResponse): "PROCEED" | "ASK" | "HOLD" | "BLOCK" => {
-    // ✅ 최신 백엔드: decision.decision_type
     const dt = resp.decision?.decision_type;
     if (dt === "ASK" || dt === "HOLD" || dt === "BLOCK" || dt === "PROCEED") return dt;
 
-    // fallback: action type 기반
     const a0 = resp.actions?.[0]?.type?.toLowerCase?.() ?? "";
     if (a0 === "ask") return "ASK";
     if (a0 === "hold") return "HOLD";
@@ -275,9 +274,6 @@ function AppInner() {
     return "PROCEED";
   };
 
-  // ----------------------------
-  // Run loop
-  // ----------------------------
   const runAgent = useCallback(async () => {
     if (running) return;
 
@@ -317,6 +313,7 @@ function AppInner() {
           decision: resp.decision,
           llm_debug: resp.llm_debug,
           actions: resp.actions,
+          context_snapshot: { ...ctxRef.current },
         });
 
         const stopKind = extractStopKind(resp);
@@ -324,16 +321,17 @@ function AppInner() {
         const typeReason = resp.decision?.type_reason;
         const hitsCount = resp.decision?.hits_count;
         const policyHit = resp.decision?.policy_hit;
+        const agentName = resp.decision?.agent_name ?? agentLabelByStage(resp.current_stage);
 
-        // ✅ HANDOFF 로그(보이게): gr -> invoice 전이에서 한 번만 찍기
-        if (resp.current_stage === "gr" && resp.next_stage === "invoice") {
-          pushLog("🔁 HANDOFF: Invoice부터 회계/지급 에이전트로 전환됩니다.");
+        if (resp.current_stage !== resp.next_stage) {
+          pushLog(`🔁 담당 에이전트: ${agentName}`);
         }
 
         pushLog(`🧠 [${resp.current_stage} → ${resp.next_stage}]`);
         pushLog(
           `   🧾 decision=${stopKind} / ${fmtType(typeSelected)} / hits=${hitsCount ?? "?"} / policy_hit=${policyHit ?? "?"}`
         );
+        pushLog(`   👤 agent=${agentName}`);
         if (typeReason) pushLog(`   🧠 type_reason: ${typeReason}`);
         pushLog(`   이유: ${resp.reason}`);
 
@@ -374,14 +372,12 @@ function AppInner() {
           lastTransitionRef.current = transitionKey;
         }
 
-        // 1) ASK/HOLD/BLOCK + same-stage => 즉시 STOP
         if ((stopKind === "ASK" || stopKind === "HOLD" || stopKind === "BLOCK") && resp.next_stage === stage) {
           pushLog(`🛑 STOP: decision=${stopKind} (same stage hold)`);
           pushLog(`   ↳ 이 지점에서 입력 보완/검증이 필요합니다. (루프 방지)`);
           break;
         }
 
-        // 2) 루프 방지
         if (sameStageRepeatRef.current >= MAX_SAME_STAGE_REPEAT) {
           pushLog(`🛑 STOP: same stage repeated >= ${MAX_SAME_STAGE_REPEAT} (stage=${stage})`);
           pushLog(`   ↳ 로그 폭발/무한루프 방지. 시나리오/룰/컨텍스트를 점검하세요.`);
@@ -410,7 +406,7 @@ function AppInner() {
     } finally {
       setRunning(false);
     }
-  }, [ctxInfo, loadContextFromPublicJson, policyText, pushLog, running]);
+  }, [agentLabelByStage, ctxInfo, loadContextFromPublicJson, policyText, pushLog, running]);
 
   const resetDemo = useCallback(() => {
     setActiveNodeId("request");
@@ -464,7 +460,6 @@ function AppInner() {
         <MiniMap />
       </ReactFlow>
 
-      {/* ✅ stage에 따라 overlay 에이전트가 바뀜(보이게 handoff) */}
       <AgentOverlay nodeId={activeNodeId} src={agentSrcByStage(activeNodeId)} size={72} />
 
       <div style={{ position: "absolute", left: 12, top: 12, display: "flex", gap: 8, zIndex: 1100 }}>
@@ -502,14 +497,13 @@ function AppInner() {
         </button>
       </div>
 
-      {/* Policy Panel */}
       <div
         style={{
           ...panelBase,
           position: "absolute",
           right: 12,
           top: 12,
-          width: policyCollapsed ? 220 : 420,
+          width: policyCollapsed ? 240 : 440,
           padding: 10,
         }}
       >
@@ -540,13 +534,20 @@ function AppInner() {
               </div>
             </div>
 
-            {/* ✅ handoff 표시 */}
             <div style={{ marginTop: 10, opacity: 0.9 }}>
-              <div style={{ fontWeight: 700, marginBottom: 4 }}>Agent handoff</div>
+              <div style={{ fontWeight: 700, marginBottom: 4 }}>Agent mapping</div>
               <div style={{ opacity: 0.75 }}>
-                invoice부터 새 에이전트
+                request → 요청
                 <br />
-                (회계/지급 담당)
+                approval_* → 승인
+                <br />
+                contract/po/vendor → 구매/계약
+                <br />
+                receiving/gr → 검수/입고
+                <br />
+                invoice~payment → 회계/지급
+                <br />
+                done → 감사
               </div>
             </div>
 
@@ -623,7 +624,6 @@ function AppInner() {
         )}
       </div>
 
-      {/* Log Panel */}
       <div
         style={{
           ...panelBase,
@@ -669,7 +669,7 @@ function AppInner() {
                   3) ASK/HOLD/BLOCK + same_stage면 <b>즉시 STOP</b> (루프 방지)
                 </div>
                 <div style={{ marginTop: 6 }}>
-                  4) <b>handoff</b>: invoice부터 <b>회계/지급 에이전트</b> overlay로 전환됩니다.
+                  4) stage별로 <b>요청/승인/구매/검수/회계/감사 에이전트</b> overlay가 전환됩니다.
                 </div>
               </div>
             ) : (

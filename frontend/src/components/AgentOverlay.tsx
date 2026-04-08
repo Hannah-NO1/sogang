@@ -1,93 +1,114 @@
 // frontend/src/components/AgentOverlay.tsx
-import React, { useMemo, useRef } from "react";
+import React, { useCallback, useRef } from "react";
 import { useStore } from "reactflow";
+
+// ── 상수 ──────────────────────────────────────────────────────────────
+
+/**
+ * stage → 에이전트 이미지 경로 매핑
+ * - request / receiving / gr  → Request Agent  (직원: 요청 + 물품 수령)
+ * - approval_*                → Approval Agent (승인 권한자)
+ * - contract / po / vendor    → Buyer Agent    (구매 담당자)
+ * - invoice ~ payment         → Payable Agent  (회계/지급)
+ * - done                      → Audit Agent    (독립 감사인)
+ *
+ * 파일명이 다를 경우 이 맵만 수정하면 됩니다.
+ */
+const STAGE_AGENT_IMAGE: Record<string, string> = {
+  // Request Agent — 직원 (요청 + 물품 확인)
+  "request":         "/agents/요청_에이전트.png",
+  "receiving":       "/agents/요청_에이전트.png",
+  "gr":              "/agents/요청_에이전트.png",
+
+  // Approval Agent — 승인 권한자
+  "approval_review": "/agents/승인_에이전트.png",
+  "approval_done":   "/agents/승인_에이전트.png",
+
+  // Buyer Agent — 계약/발주
+  "contract":        "/agents/구매_계약_에이전트.png",
+  "po":              "/agents/구매_계약_에이전트.png",
+  "vendor":          "/agents/구매_계약_에이전트.png",
+
+  // Payable Agent — 청구서/지급
+  "invoice":         "/agents/회계_지급_에이전트.png",
+  "match_3way":      "/agents/회계_지급_에이전트.png",
+  "billing_ok":      "/agents/회계_지급_에이전트.png",
+  "payment":         "/agents/회계_지급_에이전트.png",
+
+  // Audit Agent — 제3자 감사 (이미지 없으면 단일_에이전트로 대체)
+  "done":            "/agents/단일_에이전트.png",
+};
+
+const FALLBACK_POS  = { x: 12, y: 12 } as const;
+const DEFAULT_NODE_W = 180;
+const DEFAULT_NODE_H = 44;
+
+// ── Props ─────────────────────────────────────────────────────────────
 
 type Props = {
   nodeId?: string | null;
   size?: number;
-
-  /** 기본(앞단) 에이전트 이미지 */
+  /** STAGE_AGENT_IMAGE 매핑에 없는 stage일 때 사용할 기본 이미지 */
   src: string;
-
-  /** 선택: 뒷단(invoice~done) 에이전트 이미지 */
-  backofficeSrc?: string;
-
-  /** 선택: src가 깨졌을 때 대체할 fallback */
+  /** 이미지 로드 실패 시 fallback */
   fallbackSrc?: string;
 };
 
-type Pos = { hidden: boolean; x: number; y: number; usedFallbackPos: boolean; stage?: string };
+// ── 컴포넌트 ──────────────────────────────────────────────────────────
 
 export default function AgentOverlay({
   nodeId,
   size = 64,
   src,
-  backofficeSrc,
   fallbackSrc = "/agents/단일_에이전트.png",
 }: Props) {
-  const nodes = useStore((s) => s.getNodes());
+  const nodes     = useStore((s) => s.getNodes());
   const transform = useStore((s) => s.transform); // [tx, ty, zoom]
 
-  // ✅ "노드를 못 찾는 순간"에도 사라지지 않게 마지막 좌표 유지
   const lastGoodPosRef = useRef<{ x: number; y: number } | null>(null);
 
-  // ✅ 뒷구간은 다른 에이전트로 "보이게"
-  const backofficeStages = useMemo(
-    () => new Set(["invoice", "match_3way", "billing_ok", "payment", "done"]),
-    []
+  // ── 이미지 소스 ────────────────────────────────────────────────────
+  // stage별 매핑 우선 → 없으면 prop으로 받은 src 사용
+  const imgSrc = (nodeId && STAGE_AGENT_IMAGE[nodeId]) || src;
+
+  // ── 위치 계산 ──────────────────────────────────────────────────────
+  let pos: { hidden: boolean; x: number; y: number; isFallback: boolean };
+
+  if (!nodeId) {
+    pos = { hidden: true, x: 0, y: 0, isFallback: false };
+  } else {
+    const n = nodes.find((nd) => nd.id === nodeId);
+
+    if (!n) {
+      // 노드를 못 찾은 경우 — 마지막 좋은 위치 재사용
+      const fb = lastGoodPosRef.current ?? FALLBACK_POS;
+      pos = { hidden: false, x: fb.x, y: fb.y, isFallback: true };
+    } else {
+      const x0 = n.positionAbsolute?.x ?? n.position.x;
+      const y0 = n.positionAbsolute?.y ?? n.position.y;
+      const w  = (n.width  ?? 0) > 0 ? n.width!  : DEFAULT_NODE_W;
+      const h  = (n.height ?? 0) > 0 ? n.height! : DEFAULT_NODE_H;
+
+      const [tx, ty, zoom] = transform;
+      const px = (x0 + w / 2) * zoom + tx - size / 2;
+      const py = (y0 + h / 2) * zoom + ty - size;
+
+      lastGoodPosRef.current = { x: px, y: py };
+      pos = { hidden: false, x: px, y: py, isFallback: false };
+    }
+  }
+
+  // ── fallback 이미지 핸들러 ─────────────────────────────────────────
+  const handleError = useCallback(
+    (e: React.SyntheticEvent<HTMLImageElement>) => {
+      const el = e.currentTarget;
+      if (el.src.endsWith(fallbackSrc)) return; // 무한 루프 방지
+      el.src = fallbackSrc;
+    },
+    [fallbackSrc],
   );
 
-  const imgSrc = useMemo(() => {
-    if (nodeId && backofficeStages.has(nodeId) && backofficeSrc) return backofficeSrc;
-    return src;
-  }, [nodeId, src, backofficeSrc, backofficeStages]);
-
-  const pos: Pos = useMemo(() => {
-    if (!nodeId) {
-      return { hidden: true, x: 0, y: 0, usedFallbackPos: false };
-    }
-
-    const n = nodes.find((x) => x.id === nodeId);
-
-    // ✅ 노드를 못 찾는 경우: 마지막 위치가 있으면 그 위치 유지(=중간에 안 사라짐)
-    if (!n) {
-      if (lastGoodPosRef.current) {
-        return {
-          hidden: false,
-          x: lastGoodPosRef.current.x,
-          y: lastGoodPosRef.current.y,
-          usedFallbackPos: true,
-          stage: nodeId,
-        };
-      }
-      // 마지막 위치도 없으면 좌상단에라도 표시(디버그/가시성)
-      return { hidden: false, x: 12, y: 12, usedFallbackPos: true, stage: nodeId };
-    }
-
-    const x0 = n.positionAbsolute?.x ?? n.position.x;
-    const y0 = n.positionAbsolute?.y ?? n.position.y;
-
-    // width/height가 아직 0/undefined일 수 있어 안전값 부여
-    const w = (typeof n.width === "number" && n.width > 0 ? n.width : 180);
-    const h = (typeof n.height === "number" && n.height > 0 ? n.height : 44);
-
-    const cx = x0 + w / 2;
-    const cy = y0 + h / 2;
-
-    const [tx, ty, zoom] = transform;
-    const screenX = cx * zoom + tx;
-    const screenY = cy * zoom + ty;
-
-    // 노드 위쪽 중앙에 배치
-    const px = screenX - size / 2;
-    const py = screenY - size;
-
-    // ✅ last good position 저장
-    lastGoodPosRef.current = { x: px, y: py };
-
-    return { hidden: false, x: px, y: py, usedFallbackPos: false, stage: nodeId };
-  }, [nodeId, nodes, transform, size]);
-
+  // ── 렌더 ──────────────────────────────────────────────────────────
   return (
     <div
       style={{
@@ -102,27 +123,18 @@ export default function AgentOverlay({
         alt="agent"
         draggable={false}
         loading="eager"
-        onError={(e) => {
-          // ✅ 이미지가 깨지면 fallback으로 교체
-          const el = e.currentTarget as HTMLImageElement;
-          if (el.src.includes(fallbackSrc)) return; // 무한 루프 방지
-          el.src = fallbackSrc;
-        }}
+        onError={handleError}
         style={{
-          display: pos.hidden ? "none" : "block",
-          position: "absolute",
-          left: pos.x,
-          top: pos.y,
-          width: size,
-          height: size,
-
-          // ✅ transform GPU 힌트 (렌더 안정화)
+          display:   pos.hidden ? "none" : "block",
+          position:  "absolute",
+          left:      pos.x,
+          top:       pos.y,
+          width:     size,
+          height:    size,
           transform: "translate3d(0,0,0)",
           transition: "left 220ms ease, top 220ms ease",
-          filter: "drop-shadow(0 6px 14px rgba(0,0,0,0.35))",
-
-          // ✅ 노드를 못 찾은 fallback 상태면 살짝 투명 (티 나게)
-          opacity: pos.usedFallbackPos ? 0.75 : 1,
+          filter:    "drop-shadow(0 6px 14px rgba(0,0,0,0.35))",
+          opacity:   pos.isFallback ? 0.75 : 1,
         }}
       />
     </div>
