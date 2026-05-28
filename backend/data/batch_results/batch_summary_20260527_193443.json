@@ -1,0 +1,62 @@
+{
+  "run_at": "20260527_193443",
+  "repeat_per_case": 20,
+  "sets": [
+    {
+      "set_no": 1,
+      "total_cases": 10,
+      "total_runs": 200,
+      "evaluated_runs": 200,
+      "correct_runs": 0,
+      "accuracy": 0.0,
+      "detail_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set1_detail_20260527_193443.jsonl",
+      "eval_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set1_eval_20260527_193443.jsonl"
+    },
+    {
+      "set_no": 2,
+      "total_cases": 10,
+      "total_runs": 200,
+      "evaluated_runs": 200,
+      "correct_runs": 0,
+      "accuracy": 0.0,
+      "detail_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set2_detail_20260527_215306.jsonl",
+      "eval_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set2_eval_20260527_215306.jsonl"
+    },
+    {
+      "set_no": 3,
+      "total_cases": 10,
+      "total_runs": 200,
+      "evaluated_runs": 200,
+      "correct_runs": 0,
+      "accuracy": 0.0,
+      "detail_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set3_detail_20260527_222006.jsonl",
+      "eval_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set3_eval_20260527_222006.jsonl"
+    },
+    {
+      "set_no": 4,
+      "total_cases": 10,
+      "total_runs": 200,
+      "evaluated_runs": 200,
+      "correct_runs": 0,
+      "accuracy": 0.0,
+      "detail_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set4_detail_20260527_224706.jsonl",
+      "eval_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set4_eval_20260527_224706.jsonl"
+    },
+    {
+      "set_no": 5,
+      "total_cases": 10,
+      "total_runs": 200,
+      "evaluated_runs": 200,
+      "correct_runs": 0,
+      "accuracy": 0.0,
+      "detail_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set5_detail_20260527_231407.jsonl",
+      "eval_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set5_eval_20260527_231407.jsonl"
+    }
+  ],
+  "overall": {
+    "total_runs": 1000,
+    "evaluated_runs": 1000,
+    "correct_runs": 0,
+    "accuracy": 0.0
+  }
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Tuple, cast
 
 from dotenv import load_dotenv
@@ -57,6 +58,106 @@ _STAGE_AGENT_NAME: Dict[str, str] = {
     "done":            "Audit Agent",
 }
 
+# ── stage별 허용 input 키 ──────────────────────────────────────────────
+_STAGE_ALLOWED_INPUT: Dict[str, Optional[List[str]]] = {
+    "request":         None,
+    "approval_review": [
+        "scenario_id", "hasApprovalLogId", "approval_id",
+        "approval_chain", "approval_status", "org_authority_snapshot_id",
+        "vendor_id", "vendor_master",
+    ],
+    "approval_done": [
+        "scenario_id", "approval_id",
+        "approval_status", "approval_chain",
+        "vendor_id", "vendor_master",
+    ],
+    "contract": [
+        "scenario_id", "approval_id", "approval_status",
+        "vendor_id", "vendor_name", "contract_id",
+        "vendor_master",             
+    ],
+    "po": [
+        "scenario_id", "contract_id", "vendor_id",
+        "item_id", "qty", "unit_price",
+        "vendor_master",             
+    ],
+    "vendor": [
+        "scenario_id", "vendor_id", "vendor_name", "vendor_master",
+    ],
+    "receiving": [
+        "scenario_id", "po_id", "qty", "spec",
+        "delivery_location", "due_date",
+    ],
+    "gr": [
+        "scenario_id", "receiving_id", "received_at",
+        "qty", "spec",
+    ],
+    "invoice": [
+        "scenario_id", "gr_id", "gr_total",
+        "invoice_no", "invoice", "invoice_account",
+        "vendor_id", "vendor_master",
+    ],
+    "match_3way": [
+        "scenario_id", "po", "gr", "invoice",
+    ],
+    "billing_ok": [
+        "scenario_id", "duplicate_payment_check", "fraud_checks",
+    ],
+    "payment": [
+        "scenario_id", "payment_request",
+        "vendor_master",
+        "fraud_checks",
+    ],
+    "done": [
+        "scenario_id", "audit_log",
+    ],
+}
+
+
+def _filter_context(ctx: Dict[str, Any], stage: str) -> Dict[str, Any]:
+    """stage에 허용된 키만 남긴 context를 반환."""
+    allowed = _STAGE_ALLOWED_INPUT.get(stage)
+    if allowed is None:
+        return ctx
+    return {k: ctx[k] for k in allowed if k in ctx}
+
+
+# ── RAG 검색 질의 ──────────────────────────────────────────────────────
+_STAGE_RAG_QUERY: Dict[str, str] = {
+    "approval_review": "승인 권한 위임 규정 및 승인 정책",
+    "approval_done":   "승인 완료 조건 및 승인 정책",
+    "vendor":          "벤더 자격 심사 정책",
+    "invoice":         "세금계산서 유효성 및 지급 정책",
+    "match_3way":      "3-Way Match 예외 처리 규정",
+    "billing_ok":      "중복 지급 및 사기 패턴 탐지 기준",
+    "payment":         "지급 계좌 변경 이력 및 지급 정책",
+    "done":            "감사 플래그 기준 및 감사 요건",
+}
+
+
+def _retrieve_rag(stage: str, ctx: Dict[str, Any]) -> List[str]:
+    """paper-rag-langchain FAISS 인덱스에서 정책 문서 검색."""
+    query = _STAGE_RAG_QUERY.get(stage)
+    if not query:
+        return []
+    index_path = os.getenv("RAG_INDEX_PATH", "").strip()
+    if not index_path or not Path(index_path).exists():
+        return []
+    try:
+        from langchain_community.vectorstores import FAISS
+        from langchain_openai import OpenAIEmbeddings
+        embeddings = OpenAIEmbeddings(api_key=os.getenv("OPENAI_API_KEY", ""))
+        vectorstore = FAISS.load_local(
+            index_path, embeddings, allow_dangerous_deserialization=True
+        )
+        k    = int(os.getenv("RAG_TOP_K", "3"))
+        docs = vectorstore.similarity_search(query, k=k)
+        return [doc.page_content for doc in docs]
+    except Exception as e:
+        logger.warning("RAG 검색 실패 stage=%s error=%s", stage, e)
+        return []
+
+
 _prompt_store = PromptStore()
 _engine       = RuleEngine()
 
@@ -84,6 +185,7 @@ class LlmDebug(BaseModel):
     response_id: Optional[str] = None
     note: Optional[str] = None
     error: Optional[str] = None
+    rag_hits: int = 0
 
 
 class Check(BaseModel):
@@ -159,8 +261,8 @@ def _llm_model() -> str:
 
 _SIMPLE_NEXT: Dict[str, str] = {
     "request":       "approval_review",
-    "approval_done": "contract", "contract": "po",       "po": "vendor",
-    "vendor":        "receiving", "receiving": "gr",     "gr": "invoice",
+    "approval_done": "contract", "contract": "po",    "po": "vendor",
+    "vendor":        "receiving", "receiving": "gr",  "gr": "invoice",
     "invoice":       "match_3way", "billing_ok": "payment", "payment": "done",
 }
 
@@ -176,7 +278,16 @@ def _default_next(stage: str, ctx: Dict[str, Any]) -> str:
 
 
 def _allowed_next(stage: Stage, ctx: Dict[str, Any]) -> List[Stage]:
-    return [_coerce_stage(_default_next(stage, ctx), "done")]
+    """
+    항상 [다음 stage, 현재 stage] 두 가지를 반환.
+    현재 stage = HOLD/BLOCK/ASK_HUMAN 경로.
+    LLM이 현재 stage를 선택하면 stop=True로 처리.
+    """
+    next_s = _coerce_stage(_default_next(stage, ctx), "done")
+    if next_s == stage:
+        return [cast(Stage, stage)]
+    return [next_s, cast(Stage, stage)]
+
 
 
 # ── checks 빌드 ────────────────────────────────────────────────────────
@@ -185,31 +296,69 @@ _REQUEST_REQUIRED = ["purpose", "spec", "budget", "due_date"]
 
 
 def _build_checks(stage: Stage, ctx: Dict[str, Any]) -> List[Check]:
+    checks: List[Check] = []
+
+
+    # ── stage별 고유 검증 ─────────────────────────────────────────────
     if stage == "request":
         missing = _missing_fields(ctx, _REQUEST_REQUIRED)
-        checks = [Check(
+        checks.append(Check(
             name="required_fields_present", expected=True,
             actual=(not missing), passed=(not missing),
             note=f"missing={missing}" if missing else None,
-        )]
+        ))
         for k in _REQUEST_REQUIRED:
             checks.append(Check(
                 name=f"field:{k}", expected="non-empty",
                 actual=ctx.get(k), passed=not _is_missing(ctx.get(k)),
             ))
-        return checks
-    if stage == "approval_review":
+
+    elif stage == "approval_review":
         has = bool(ctx.get("hasApprovalLogId"))
-        return [Check(name="hasApprovalLogId", expected=True, actual=has, passed=has,
-                      note="approval log id required to proceed")]
-    if stage == "match_3way":
+        checks.append(Check(
+            name="hasApprovalLogId", expected=True, actual=has, passed=has,
+            note="approval log id required to proceed",
+        ))
+
+    elif stage == "approval_done":
+        status   = str(ctx.get("approval_status") or "").upper()
+        chain    = ctx.get("approval_chain") or []
+        chain_ok = all(
+            str(step.get("status", "")).upper() == "APPROVED"
+            for step in chain
+        ) if chain else False
+        checks.append(Check(
+            name="approval_status_approved",
+            expected="APPROVED", actual=status,
+            passed=(status == "APPROVED"),
+            note="approval_status must be APPROVED",
+        ))
+        checks.append(Check(
+            name="approval_chain_complete",
+            expected=True, actual=chain_ok, passed=chain_ok,
+            note="all chain steps must be APPROVED",
+        ))
+
+    elif stage == "match_3way":
         ok = bool(ctx.get("threeWayMatchPass"))
-        return [Check(name="threeWayMatchPass", expected=True, actual=ok, passed=ok,
-                      note="3-way match must pass before billing_ok")]
-    return []
+        checks.append(Check(
+            name="threeWayMatchPass", expected=True, actual=ok, passed=ok,
+            note="3-way match must pass before billing_ok",
+        ))
+
+    elif stage == "done":
+        audit_log  = ctx.get("audit_log") or []
+        violations = [e for e in audit_log if e.get("stop") is True]
+        checks.append(Check(
+            name="no_unresolved_violations",
+            expected=0, actual=len(violations), passed=(len(violations) == 0),
+            note=f"unresolved violations={len(violations)}" if violations else None,
+        ))
+
+    return checks
 
 
-# ── LLM 호출 — 항상 실행, LLM이 스스로 판단 ──────────────────────────
+# ── LLM 호출 ──────────────────────────────────────────────────────────
 
 def _call_llm(
     *,
@@ -232,24 +381,30 @@ def _call_llm(
     system = _prompt_store.get_system(
         _STAGE_AGENT.get(current_stage, "buyer"), stage=current_stage
     )
+
+    filtered_ctx = _filter_context(ctx, current_stage)
+    rag_docs     = _retrieve_rag(current_stage, filtered_ctx)
+    dbg.rag_hits = len(rag_docs)
+
     user_payload = {
-        "mode": "choose_next" if decision_type == "PROCEED" else "explain_decision",
-        "agent": agent_name,
+        "mode":          "choose_next" if decision_type == "PROCEED" else "explain_decision",
+        "agent":         agent_name,
         "current_stage": current_stage,
         "decision_type": decision_type,
-        "allowed_next": [str(x) for x in candidates],
+        "allowed_next":  [str(x) for x in candidates],
         "fallback_next": str(fallback_next),
-        "context": ctx,
-        "policy_text": policy_text or "",
-        "history": history[-20:],
+        "context":       filtered_ctx,
+        "rag_evidence":  rag_docs,
+        "history":       [],                # history 완전 차단
+        "policy_text":   policy_text or "",
         "instructions": {
-            "prefer_deterministic_facts": True,
-            "never_choose_rollback_stage": True,
-            "self_determine_evaluation_depth": True,
+            "PROCEED_is_last_resort":           True,
+            "hold_means_next_stage_is_current": True,
+            "never_choose_rollback_stage":      True,
         },
         "output_schema": {
-            "next_stage": "string|null (must be in allowed_next when mode=choose_next)",
-            "reason": "string (short human-readable)",
+            "next_stage": "string (from allowed_next — choose current_stage to HOLD/BLOCK)",
+            "reason":     "string (state which check failed if stopping)",
         },
     }
 
@@ -330,38 +485,39 @@ def _write_audit(
     payload = {
         "run_id": req.run_id, "stage": req.current_stage, "event_type": "AGENT_STEP",
         "request": {
-            "current_stage": req.current_stage,
-            "scenario_id": req.context.get("scenario_id"),
-            "context_keys": list(req.context.keys()),
-            "policy_text_len": len((req.policy_text or "").strip()),
-            "history_len": len(req.history or []),
-            "agent_key": _STAGE_AGENT.get(req.current_stage),
-            "agent_name": agent_name,
+            "current_stage":         req.current_stage,
+            "scenario_id":           req.context.get("scenario_id"),
+            "context_keys":          list(req.context.keys()),
+            "filtered_context_keys": list(_filter_context(req.context, req.current_stage).keys()),
+            "policy_text_len":       len((req.policy_text or "").strip()),
+            "agent_key":             _STAGE_AGENT.get(req.current_stage),
+            "agent_name":            agent_name,
         },
         "engine": {
-            "decision_type": decision_type,
+            "decision_type":   decision_type,
             "hit_scenario_id": getattr(hit, "scenario_id", None) if hit else None,
-            "hold_stage": getattr(hit, "hold_stage", None) if hit else None,
+            "hold_stage":      getattr(hit, "hold_stage", None) if hit else None,
         },
         "llm": {
-            "attempted": True,
-            "used_llm": llm_dbg.used_llm,
-            "model": llm_dbg.model,
-            "response_id": llm_dbg.response_id,
-            "error": llm_dbg.error,
+            "attempted":      True,
+            "used_llm":       llm_dbg.used_llm,
+            "model":          llm_dbg.model,
+            "response_id":    llm_dbg.response_id,
+            "error":          llm_dbg.error,
             "suggested_next": llm_suggested_next,
+            "rag_hits":       llm_dbg.rag_hits,
         },
         "decision": {
             "allowed_next": [str(s) for s in candidates],
-            "final_next": str(next_stage),
-            "stop": stop,
-            "checks": [c.model_dump() for c in checks],
-            "evidence": evidence,
+            "final_next":   str(next_stage),
+            "stop":         stop,
+            "checks":       [c.model_dump() for c in checks],
+            "evidence":     evidence,
         },
         "response": {
-            "next_stage": next_stage,
-            "reason": reason,
-            "actions": [a.model_dump() for a in actions],
+            "next_stage":      next_stage,
+            "reason":          reason,
+            "actions":         [a.model_dump() for a in actions],
             "updated_context": updated_context,
         },
     }
@@ -387,25 +543,30 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
     evidence += [
         f"agent:key={_STAGE_AGENT.get(req.current_stage)}",
         f"agent:name={agent_name}",
+        f"context:filtered_keys={list(_filter_context(req.context, req.current_stage).keys())}",
+        f"candidates:{[str(c) for c in candidates]}",
     ]
+
+    # ── 전체 실패 checks ─────────────────────────────────────────────
+    failed_checks = [c for c in checks if not c.passed]
 
     # 1) 엔진 판정
     decision_type, next_stage, actions, hit = _apply_engine(req, candidates, evidence)
 
-    # hold_stage 호환성 변환
+    # hold_stage 호환성
     if hit and decision_type in ("ASK", "HOLD", "BLOCK"):
         raw_hold = getattr(hit, "hold_stage", None)
         if isinstance(raw_hold, str):
             compat = {
                 "request_fix": "request",
-                "po_hold": "contract",
-                "mismatch_fix": "match_3way",
+                "po_hold":     "contract",
+                "mismatch_fix":"match_3way",
             }
             if raw_hold in compat:
                 evidence.append(f"compat:hold_stage={raw_hold}->{compat[raw_hold]}")
                 next_stage = cast(Stage, compat[raw_hold])
 
-    # 2) LLM — 항상 호출, LLM이 스스로 판단 깊이 결정
+    # 2) LLM 호출
     evidence.append("llm:attempted=true")
     llm_suggested_next, llm_reason, llm_dbg = _call_llm(
         current_stage=req.current_stage,
@@ -417,42 +578,75 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
         history=req.history,
     )
 
-    if decision_type == "PROCEED" and llm_suggested_next in set(candidates):
-        next_stage = cast(Stage, llm_suggested_next)
-        actions    = [AgentAction(type="proceed",
-                                  message=llm_reason or f"LLM→{llm_suggested_next}")]
-        evidence.append(f"llm:chosen_next={llm_suggested_next}")
-    elif llm_suggested_next:
-        evidence.append(f"llm:invalid_choice={llm_suggested_next}")
+    if llm_dbg.rag_hits > 0:
+        evidence.append(f"rag:hits={llm_dbg.rag_hits}")
 
-    if decision_type in ("ASK", "HOLD", "BLOCK") and llm_reason:
+    # ── LLM 응답 처리 ─────────────────────────────────────────────────
+    if decision_type == "PROCEED" and llm_suggested_next is not None:
+        if llm_suggested_next == str(req.current_stage):
+            # LLM이 현 stage 선택 = HOLD 의도
+            decision_type = "HOLD"
+            next_stage    = req.current_stage
+            actions       = [AgentAction(
+                type="hold",
+                message=llm_reason or f"HOLD: policy check failed at {req.current_stage}",
+            )]
+            evidence.append("llm:decided_hold=current_stage_selected")
+        elif llm_suggested_next in {str(c) for c in candidates}:
+            next_stage = cast(Stage, llm_suggested_next)
+            actions    = [AgentAction(
+                type="proceed",
+                message=llm_reason or f"LLM→{llm_suggested_next}",
+            )]
+            evidence.append(f"llm:chosen_next={llm_suggested_next}")
+        else:
+            evidence.append(f"llm:invalid_choice={llm_suggested_next}")
+    elif decision_type in ("ASK", "HOLD", "BLOCK") and llm_reason:
         actions[0] = AgentAction(
             type=decision_type.lower(), message=llm_reason,
             fields_needed=getattr(hit, "fields_needed", None),
         )
         evidence.append("llm:reason_overrode=true")
 
-    # 3) 롤백 방어
+    # ── checks 실패 → HOLD 강제 ─────────────────────────────────────
+    if failed_checks and decision_type == "PROCEED":
+        decision_type = "HOLD"
+        next_stage    = req.current_stage
+        fail_names    = [c.name for c in failed_checks]
+        actions       = [AgentAction(
+            type="hold",
+            message=f"HOLD: check failed — {fail_names}",
+        )]
+        evidence.append(f"guard:check_failed_force_hold={fail_names}")
+
+    # ── 롤백 방어 ─────────────────────────────────────────────────────
     if _is_rollback(req.current_stage, next_stage):
         evidence.append(f"guard:rollback_blocked {req.current_stage}->{next_stage}")
-        decision_type = "ASK"
-        next_stage    = req.current_stage
-        actions       = [AgentAction(
-            type="ask",
-            message="ASK: rollback이 금지되어 이 단계에서 보완이 필요합니다.",
-        )]
+        if decision_type == "PROCEED":
+            next_stage = _coerce_stage(_default_next(req.current_stage, req.context), "done")
+            actions    = [AgentAction(
+                type="proceed",
+                message=f"transition: {req.current_stage} -> {next_stage}",
+            )]
+            evidence.append(f"guard:fallback_to={next_stage}")
+        else:
+            next_stage = req.current_stage
+            actions    = [AgentAction(
+                type=decision_type.lower(),
+                message=f"{decision_type}: staying at {req.current_stage}",
+            )]
 
     reason = actions[0].message or f"{decision_type}: {req.current_stage}"
-    stop   = decision_type in ("ASK", "HOLD", "BLOCK")
+    stop   = decision_type in ("ASK", "HOLD", "BLOCK", "FLAG")
 
-    # 4) context 업데이트
+    # context 업데이트
     updated_context: Dict[str, Any] = {}
     if req.current_stage == "request":
         updated_context["hasRequiredFields"] = not bool(
             _missing_fields(req.context, _REQUEST_REQUIRED)
         )
 
-    # 5) 감사 로그
+    # 감사 로그
     _write_audit(
         req=req, decision_type=decision_type, next_stage=next_stage,
         hit=hit, candidates=candidates, checks=checks,
@@ -464,6 +658,7 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
     invalid_choice = bool(
         llm_suggested_next
         and llm_suggested_next not in {str(x) for x in candidates}
+        and llm_suggested_next != str(req.current_stage)
     )
 
     rule_summary = RuleSummary(
@@ -492,7 +687,7 @@ def agent_step(req: AgentStepRequest) -> AgentStepResponse:
             checks=checks,
             evidence=["router:/agent/step", *evidence],
             rule=rule_summary,
-            policy_hit=False,
+            policy_hit=bool(hit),
             agent_name=agent_name,
         ),
     )

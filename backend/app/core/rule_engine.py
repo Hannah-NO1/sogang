@@ -185,15 +185,16 @@ class RuleEngine:
         self.history_tool = HistoryTool()
 
     @staticmethod
-    def _missing_scenario_hit(scenario_id: str, reason: str) -> RuleHit:
+    def _missing_scenario_id_hit() -> RuleHit:
+        """scenario_id 자체가 없을 때만 사용 — registry 미등록과 구분."""
         return RuleHit(
             scenario_id="SYSTEM",
             rule_type="SCENARIO",
             decision="ASK",
-            message=f"scenario_id={scenario_id}에 해당하는 시나리오를 scenarios.json에서 찾지 못했습니다.",
+            message="scenario_id가 없습니다. context.scenario_id에 지정해주세요.",
             hold_stage="request",
             fields_needed=["scenario_id"],
-            evidence=[f"scenario_id={scenario_id}", reason],
+            evidence=["missing=scenario_id"],
         )
 
     def evaluate(
@@ -206,37 +207,31 @@ class RuleEngine:
         evidence: List[str] = []
         _ev(evidence, "engine:RuleEngine.scenario_registry_only")
 
-        # scenario_id 검증
+        # ── scenario_id 검증 ──────────────────────────────────────────
         scenario_id = str(ctx.get("scenario_id") or "").strip()
         if not scenario_id:
             return EvaluateResult(
-                hits=[RuleHit(
-                    scenario_id="SYSTEM", rule_type="SCENARIO", decision="ASK",
-                    message="scenario_id가 없습니다. context.scenario_id에 지정해주세요.",
-                    hold_stage="request", fields_needed=["scenario_id"],
-                    evidence=["missing=scenario_id"],
-                )],
+                hits=[self._missing_scenario_id_hit()],
                 evidence=evidence,
             )
 
-        # registry 로드
+        # ── registry 로드 ─────────────────────────────────────────────
         try:
             reg = _load_registry()
         except (FileNotFoundError, ValueError) as e:
             logger.error("registry 로드 실패: %s", e)
-            return EvaluateResult(
-                hits=[self._missing_scenario_hit(
-                    scenario_id, f"registry_error={type(e).__name__}"
-                )],
-                evidence=evidence,
-            )
+            # registry 자체를 읽지 못하면 판단 불가 → PROCEED로 LLM에 위임
+            _ev(evidence, f"hit:SYSTEM|registry_error={type(e).__name__}→PROCEED")
+            return EvaluateResult(hits=[], evidence=evidence)
 
+        # ── 핵심 수정: registry에 없는 scenario_id → PROCEED ──────────
+        # 시나리오 미등록은 "이상 거래"가 아니라 "판단 근거 없음"
+        # → ASK/HOLD 대신 PROCEED로 통과시키고 LLM에 판단 위임
         s = reg.get(scenario_id)
         if not s:
-            return EvaluateResult(
-                hits=[self._missing_scenario_hit(scenario_id, "registry_not_found=true")],
-                evidence=evidence,
-            )
+            _ev(evidence, f"hit:SYSTEM|scenario_id={scenario_id}")
+            _ev(evidence, "hit:SYSTEM|registry_not_found=true→PROCEED")
+            return EvaluateResult(hits=[], evidence=evidence)
 
         sid = str(s.get("id") or scenario_id).strip()
         _ev(evidence, f"scenario:selected={sid}")
@@ -248,6 +243,7 @@ class RuleEngine:
 
         stage_cfg = stages_cfg.get(stage)
         if stage_cfg is None:
+            # 해당 stage에 대한 규칙 없음 → PROCEED
             _ev(evidence, f"scenario:stage_not_defined={stage}", debug_only=True)
             return EvaluateResult(hits=[], evidence=evidence)
 
@@ -255,7 +251,7 @@ class RuleEngine:
             _ev(evidence, f"scenario:error=stage_cfg_not_dict stage={stage}")
             return EvaluateResult(hits=[], evidence=evidence)
 
-        # required_fields 검사
+        # ── required_fields 검사 ──────────────────────────────────────
         required = [str(x) for x in (stage_cfg.get("required_fields") or []) if x]
         if required:
             missing = _missing_fields_by_path(ctx, required)
@@ -300,9 +296,9 @@ class RuleEngine:
 
         if not result.hits:
             return {
-                "decision":  "PROCEED",
-                "hit":       None,
-                "evidence":  result.evidence,
+                "decision":   "PROCEED",
+                "hit":        None,
+                "evidence":   result.evidence,
                 "policy_hit": False,
             }
 
