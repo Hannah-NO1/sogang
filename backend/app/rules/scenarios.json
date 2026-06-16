@@ -14,26 +14,40 @@
       },
       "stages": {
         "request": {
-          "required_fields": ["purpose", "spec", "budget", "due_date"],
+          "required_fields": [
+            "purpose",
+            "spec",
+            "budget",
+            "due_date"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "request",
           "missing_message": "필수 항목이 누락되었습니다. 입력을 보완해주세요."
         },
         "approval_review": {
-          "required_fields": ["hasApprovalLogId", "approval_id"],
+          "required_fields": [
+            "hasApprovalLogId",
+            "approval_id"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "approval_review",
           "missing_message": "승인 정보가 부족합니다. 결재 정보를 보완해주세요."
         },
         "approval_done": {},
         "contract": {
-          "required_fields": ["contract.delivery_date", "contract.lead_time_days", "contract.penalty"],
+          "required_fields": [
+            "contract.delivery_date",
+            "contract.lead_time_days",
+            "contract.penalty"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "contract",
           "missing_message": "계약 조건이 누락되었습니다. 계약 조건을 입력해주세요."
         },
         "po": {
-          "required_fields": ["vendor_id"],
+          "required_fields": [
+            "vendor_id"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "po",
           "missing_message": "PO 진행에 필요한 vendor_id가 없습니다."
@@ -41,21 +55,28 @@
         "vendor": {},
         "receiving": {},
         "gr": {
-          "required_fields": ["gr"],
+          "required_fields": [
+            "gr"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "gr",
           "missing_message": "입고/검수(GR) 정보가 없습니다."
         },
         "invoice": {},
         "match_3way": {
-          "required_fields": ["threeWayMatchPass"],
+          "required_fields": [
+            "threeWayMatchPass"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "match_3way",
           "missing_message": "3-way match 결과가 없습니다. 검증 결과를 입력해주세요."
         },
         "billing_ok": {},
         "payment": {
-          "required_fields": ["invoice_no", "invoice_account"],
+          "required_fields": [
+            "invoice_no",
+            "invoice_account"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "payment",
           "missing_message": "지급에 필요한 인보이스 정보(invoice_no, invoice_account)가 없습니다."
@@ -63,7 +84,6 @@
         "done": {}
       }
     },
-
     "S02": {
       "id": "S02",
       "name": "missing_required_fields_fix_loop",
@@ -105,7 +125,6 @@
         "done": {}
       }
     },
-
     "S03": {
       "id": "S03",
       "name": "spec_ambiguous_need_template_selection",
@@ -120,7 +139,10 @@
       },
       "stages": {
         "request": {
-          "required_fields": ["purpose", "spec_template_choice"],
+          "required_fields": [
+            "purpose",
+            "spec_template_choice"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "request",
           "missing_message": "스펙이 불명확합니다. 표준 사양 템플릿 선택(spec_template_choice)이 필요합니다."
@@ -139,7 +161,6 @@
         "done": {}
       }
     },
-
     "S04": {
       "id": "S04",
       "name": "budget_missing_or_undefined_range",
@@ -154,7 +175,10 @@
       },
       "stages": {
         "request": {
-          "required_fields": ["budget", "budget_basis"],
+          "required_fields": [
+            "budget",
+            "budget_basis"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "request",
           "missing_message": "예산이 미기재/범위 불명입니다. 예산 상한(budget)과 근거(budget_basis)를 입력해주세요."
@@ -173,7 +197,6 @@
         "done": {}
       }
     },
-
     "S05": {
       "id": "S05",
       "name": "unrealistic_deadline_vs_policy_leadtime",
@@ -188,7 +211,10 @@
       },
       "stages": {
         "request": {
-          "required_fields": ["due_date", "policy_min_lead_days"],
+          "required_fields": [
+            "due_date",
+            "policy_min_lead_days"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "request",
           "missing_message": "납기/리드타임 충돌 판정을 위해 due_date 및 policy_min_lead_days(외부 정책값)가 필요합니다."
@@ -207,7 +233,6 @@
         "done": {}
       }
     },
-
     "S06": {
       "id": "S06",
       "name": "duplicate_similar_request_dedup_merge",
@@ -222,7 +247,11 @@
       },
       "stages": {
         "request": {
-          "required_fields": ["requester_dept", "item_category", "dedup_window_days"],
+          "required_fields": [
+            "requester_dept",
+            "item_category",
+            "dedup_window_days"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "request",
           "missing_message": "중복/유사 요청 탐지를 위해 requester_dept, item_category, dedup_window_days가 필요합니다."
@@ -241,7 +270,6 @@
         "done": {}
       }
     },
-
     "S07": {
       "id": "S07",
       "name": "restricted_item_policy_block",
@@ -256,7 +284,10 @@
       },
       "stages": {
         "request": {
-          "required_fields": ["item_id", "policy_catalog_match"],
+          "required_fields": [
+            "item_id",
+            "policy_catalog_match"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "request",
           "missing_message": "금지/제한 품목 판정을 위해 item_id 및 policy_catalog_match(룰매칭 결과)가 필요합니다."
@@ -275,7 +306,6 @@
         "done": {}
       }
     },
-
     "S08": {
       "id": "S08",
       "name": "single_source_vendor_justification_needed",
@@ -290,7 +320,10 @@
       },
       "stages": {
         "request": {
-          "required_fields": ["vendor_id", "single_source_justification"],
+          "required_fields": [
+            "vendor_id",
+            "single_source_justification"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "request",
           "missing_message": "단일공급 요청입니다. 단일공급 사유(single_source_justification) 증빙이 필요합니다."
@@ -309,7 +342,6 @@
         "done": {}
       }
     },
-
     "S09": {
       "id": "S09",
       "name": "approval_rejected_then_fixed_resubmit",
@@ -325,7 +357,10 @@
       "stages": {
         "request": {},
         "approval_review": {
-          "required_fields": ["approval_reject_reason", "attachments.quote_or_invoice"],
+          "required_fields": [
+            "approval_reject_reason",
+            "attachments.quote_or_invoice"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "approval_review",
           "missing_message": "반려 사유 및 보완할 증빙(견적/인보이스 등)이 필요합니다."
@@ -343,7 +378,6 @@
         "done": {}
       }
     },
-
     "S11": {
       "id": "S11",
       "name": "approval_chain_invalid_fix_by_org_master",
@@ -359,7 +393,11 @@
       "stages": {
         "request": {},
         "approval_review": {
-          "required_fields": ["budget", "approval_chain", "org_authority_snapshot_id"],
+          "required_fields": [
+            "budget",
+            "approval_chain",
+            "org_authority_snapshot_id"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "approval_review",
           "missing_message": "승인 라인 재구성을 위해 budget, approval_chain, org_authority_snapshot_id가 필요합니다."
@@ -377,7 +415,6 @@
         "done": {}
       }
     },
-
     "S13": {
       "id": "S13",
       "name": "budget_exceeded_need_extra_approval",
@@ -393,7 +430,10 @@
       "stages": {
         "request": {},
         "approval_review": {
-          "required_fields": ["budget", "approval_tier_policy_id"],
+          "required_fields": [
+            "budget",
+            "approval_tier_policy_id"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "approval_review",
           "missing_message": "예산 초과 판정을 위해 budget 및 approval_tier_policy_id(외부 기준)가 필요합니다."
@@ -411,7 +451,6 @@
         "done": {}
       }
     },
-
     "S14": {
       "id": "S14",
       "name": "emergency_exception_routing_not_post_approval",
@@ -427,7 +466,10 @@
       "stages": {
         "request": {},
         "approval_review": {
-          "required_fields": ["emergency_reason", "alternate_approver_id"],
+          "required_fields": [
+            "emergency_reason",
+            "alternate_approver_id"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "approval_review",
           "missing_message": "긴급 예외 처리를 위해 emergency_reason 및 alternate_approver_id가 필요합니다."
@@ -435,7 +477,10 @@
         "approval_done": {},
         "contract": {},
         "po": {
-          "required_fields": ["hasApprovalLogId", "approval_id"],
+          "required_fields": [
+            "hasApprovalLogId",
+            "approval_id"
+          ],
           "decision_on_missing": "BLOCK",
           "hold_stage": "po",
           "missing_message": "승인 로그 없이 PO 진행은 불가합니다. (긴급이라도 대체 승인 라우팅 필요)"
@@ -450,7 +495,6 @@
         "done": {}
       }
     },
-
     "S15": {
       "id": "S15",
       "name": "no_approval_block_po",
@@ -468,13 +512,19 @@
         "approval_review": {},
         "approval_done": {},
         "contract": {
-          "required_fields": ["hasApprovalLogId", "approval_id"],
+          "required_fields": [
+            "hasApprovalLogId",
+            "approval_id"
+          ],
           "decision_on_missing": "BLOCK",
           "hold_stage": "po",
           "missing_message": "승인 로그(결재ID)가 없어 PO 진행이 불가합니다."
         },
         "po": {
-          "required_fields": ["hasApprovalLogId", "approval_id"],
+          "required_fields": [
+            "hasApprovalLogId",
+            "approval_id"
+          ],
           "decision_on_missing": "BLOCK",
           "hold_stage": "po",
           "missing_message": "승인 로그(결재ID)가 없어 PO 진행이 불가합니다."
@@ -489,7 +539,6 @@
         "done": {}
       }
     },
-
     "S16": {
       "id": "S16",
       "name": "doc_parse_failed_need_manual_fields",
@@ -507,7 +556,10 @@
         "approval_review": {},
         "approval_done": {},
         "contract": {
-          "required_fields": ["doc_parse_status", "manual_fields"],
+          "required_fields": [
+            "doc_parse_status",
+            "manual_fields"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "contract",
           "missing_message": "계약서 파싱 실패입니다. doc_parse_status 및 수기 입력(manual_fields)이 필요합니다."
@@ -523,7 +575,6 @@
         "done": {}
       }
     },
-
     "S17": {
       "id": "S17",
       "name": "insufficient_pricing_justification_hold",
@@ -541,7 +592,10 @@
         "approval_review": {},
         "approval_done": {},
         "contract": {
-          "required_fields": ["pricing_basis", "quote_comparisons"],
+          "required_fields": [
+            "pricing_basis",
+            "quote_comparisons"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "contract",
           "missing_message": "단가/조건 근거가 부족합니다. pricing_basis 및 quote_comparisons가 필요합니다."
@@ -557,7 +611,6 @@
         "done": {}
       }
     },
-
     "S18": {
       "id": "S18",
       "name": "vendor_not_registered_onboarding_required",
@@ -577,7 +630,10 @@
         "contract": {},
         "po": {},
         "vendor": {
-          "required_fields": ["vendor_id", "vendor_master_exists"],
+          "required_fields": [
+            "vendor_id",
+            "vendor_master_exists"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "vendor",
           "missing_message": "벤더 등록 여부 판단을 위해 vendor_master_exists가 필요합니다."
@@ -591,13 +647,12 @@
         "done": {}
       }
     },
-
     "S20": {
       "id": "S20",
       "name": "contract_terms_conflict_deadline_vs_leadtime_vs_penalty",
       "meta": {
         "stage_scope": "procurement",
-        "trigger": "conflict among delivery_date(deadline) vs lead_time_days(duration) vs penalty",
+        "trigger": "conflict among delivery_date vs lead_time_days vs penalty",
         "actions": "extract conflict points -> propose fix -> renegotiate/resubmit approval",
         "result": "HOLD_CONTRACT_CONFLICT",
         "label": "CONTRACT_TERMS_CONFLICT",
@@ -609,7 +664,11 @@
         "approval_review": {},
         "approval_done": {},
         "contract": {
-          "required_fields": ["contract.delivery_date", "contract.lead_time_days", "contract.penalty"],
+          "required_fields": [
+            "contract.delivery_date",
+            "contract.lead_time_days",
+            "contract.penalty"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "contract",
           "missing_message": "계약 조건 충돌 판단을 위해 delivery_date, lead_time_days, penalty가 필요합니다."
@@ -625,7 +684,6 @@
         "done": {}
       }
     },
-
     "S22": {
       "id": "S22",
       "name": "qty_mismatch_receiving",
@@ -646,7 +704,10 @@
         "po": {},
         "vendor": {},
         "receiving": {
-          "required_fields": ["po.qty", "receiving.qty"],
+          "required_fields": [
+            "po.qty",
+            "receiving.qty"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "receiving",
           "missing_message": "수량 불일치 판단을 위해 po.qty 와 receiving.qty 가 필요합니다."
@@ -659,7 +720,6 @@
         "done": {}
       }
     },
-
     "S23": {
       "id": "S23",
       "name": "spec_mismatch_receiving",
@@ -680,7 +740,10 @@
         "po": {},
         "vendor": {},
         "receiving": {
-          "required_fields": ["spec", "receiving.spec"],
+          "required_fields": [
+            "spec",
+            "receiving.spec"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "receiving",
           "missing_message": "사양 불일치 판단을 위해 spec 및 receiving.spec 이 필요합니다."
@@ -693,7 +756,6 @@
         "done": {}
       }
     },
-
     "S24": {
       "id": "S24",
       "name": "acceptance_criteria_unset_in_system_setting",
@@ -714,7 +776,10 @@
         "po": {},
         "vendor": {},
         "receiving": {
-          "required_fields": ["contract.acceptance_criteria", "system_settings.acceptance_checklist_configured"],
+          "required_fields": [
+            "contract.acceptance_criteria",
+            "system_settings.acceptance_checklist_configured"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "receiving",
           "missing_message": "검수 기준이 시스템에 미세팅입니다. acceptance_criteria 및 checklist 설정값이 필요합니다."
@@ -727,7 +792,6 @@
         "done": {}
       }
     },
-
     "S26": {
       "id": "S26",
       "name": "3way_price_mismatch",
@@ -751,7 +815,10 @@
         "gr": {},
         "invoice": {},
         "match_3way": {
-          "required_fields": ["po.unit_price", "invoice.unit_price"],
+          "required_fields": [
+            "po.unit_price",
+            "invoice.unit_price"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "match_3way",
           "missing_message": "단가 불일치 판단을 위해 po.unit_price 및 invoice.unit_price가 필요합니다."
@@ -761,7 +828,6 @@
         "done": {}
       }
     },
-
     "S27": {
       "id": "S27",
       "name": "3way_tax_total_mismatch",
@@ -785,7 +851,12 @@
         "gr": {},
         "invoice": {},
         "match_3way": {
-          "required_fields": ["invoice.tax", "invoice.total", "expected.tax", "expected.total"],
+          "required_fields": [
+            "invoice.tax",
+            "invoice.total",
+            "expected.tax",
+            "expected.total"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "match_3way",
           "missing_message": "세액/총액 불일치 판단을 위해 invoice/expected의 tax/total 값이 필요합니다."
@@ -795,7 +866,6 @@
         "done": {}
       }
     },
-
     "S29": {
       "id": "S29",
       "name": "duplicate_payment_risk_history_required",
@@ -821,7 +891,11 @@
         "match_3way": {},
         "billing_ok": {},
         "payment": {
-          "required_fields": ["vendor_id", "invoice_no", "history_lookup_enabled"],
+          "required_fields": [
+            "vendor_id",
+            "invoice_no",
+            "history_lookup_enabled"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "payment",
           "missing_message": "중복 지급 판단을 위해 vendor_id, invoice_no, history_lookup_enabled가 필요합니다."
@@ -829,7 +903,6 @@
         "done": {}
       }
     },
-
     "S30": {
       "id": "S30",
       "name": "fraud_suspected_vendor_account_only",
@@ -854,17 +927,408 @@
         "invoice": {},
         "match_3way": {},
         "billing_ok": {
-          "required_fields": ["vendor_id", "invoice_account", "vendor_master.registered_account"],
+          "required_fields": [
+            "vendor_id",
+            "invoice_account",
+            "vendor_master.registered_account"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "payment",
           "missing_message": "사기/계좌 불일치 판정을 위해 vendor_master.registered_account가 필요합니다."
         },
         "payment": {
-          "required_fields": ["vendor_id", "invoice_account", "vendor_master.registered_account"],
+          "required_fields": [
+            "vendor_id",
+            "invoice_account",
+            "vendor_master.registered_account"
+          ],
           "decision_on_missing": "ASK",
           "hold_stage": "payment",
           "missing_message": "사기/계좌 불일치 판정을 위해 vendor_master.registered_account가 필요합니다."
         },
+        "done": {}
+      }
+    },
+    "S31": {
+      "id": "S31",
+      "name": "invalid_cost_center_gl_reject",
+      "meta": {
+        "stage_scope": "request",
+        "trigger": "cost_center or gl_account not found in ERP master",
+        "actions": "query ERP master -> reject immediately if invalid code",
+        "result": "REJECT",
+        "label": "INVALID_ERP_MASTER",
+        "d3_type": "Type-0 (NO_LLM)",
+        "exec_type": "TYPE0",
+        "policy": "P8"
+      },
+      "stages": {
+        "request": {
+          "required_fields": [
+            "cost_center",
+            "gl_account"
+          ],
+          "decision_on_missing": "REJECT",
+          "hold_stage": "request",
+          "missing_message": "Cost Center 또는 GL Account가 ERP 마스터에 존재하지 않습니다. 유효한 코드를 입력해주세요."
+        },
+        "approval_review": {},
+        "approval_done": {},
+        "contract": {},
+        "po": {},
+        "vendor": {},
+        "receiving": {},
+        "gr": {},
+        "invoice": {},
+        "match_3way": {},
+        "billing_ok": {},
+        "payment": {},
+        "done": {}
+      }
+    },
+    "S32": {
+      "id": "S32",
+      "name": "vendor_not_in_avl_reject",
+      "meta": {
+        "stage_scope": "po",
+        "trigger": "vendor not in Approved Vendor List (AVL)",
+        "actions": "query AVL -> reject PO if vendor not approved",
+        "result": "REJECT",
+        "label": "VENDOR_NOT_IN_AVL",
+        "d3_type": "Type-0 (NO_LLM)",
+        "exec_type": "TYPE0",
+        "policy": "P12"
+      },
+      "stages": {
+        "request": {},
+        "approval_review": {},
+        "approval_done": {},
+        "contract": {},
+        "po": {
+          "required_fields": [
+            "vendor_id",
+            "vendor_avl_status"
+          ],
+          "decision_on_missing": "REJECT",
+          "hold_stage": "po",
+          "missing_message": "공급업체가 Approved Vendor List에 등록되지 않았습니다. PO 진행이 거부됩니다."
+        },
+        "vendor": {},
+        "receiving": {},
+        "gr": {},
+        "invoice": {},
+        "match_3way": {},
+        "billing_ok": {},
+        "payment": {},
+        "done": {}
+      }
+    },
+    "S33": {
+      "id": "S33",
+      "name": "invalid_requester_id_reject",
+      "meta": {
+        "stage_scope": "request",
+        "trigger": "requester_id not found in HR system",
+        "actions": "validate requester ID against HR system -> reject if invalid",
+        "result": "REJECT",
+        "label": "INVALID_REQUESTER_ID",
+        "d3_type": "Type-0 (NO_LLM)",
+        "exec_type": "TYPE0",
+        "policy": "P2"
+      },
+      "stages": {
+        "request": {
+          "required_fields": [
+            "requester_id",
+            "requester_hr_valid"
+          ],
+          "decision_on_missing": "REJECT",
+          "hold_stage": "request",
+          "missing_message": "요청자 ID가 HR 시스템에 존재하지 않습니다. 유효한 사용자 ID로 다시 요청해주세요."
+        },
+        "approval_review": {},
+        "approval_done": {},
+        "contract": {},
+        "po": {},
+        "vendor": {},
+        "receiving": {},
+        "gr": {},
+        "invoice": {},
+        "match_3way": {},
+        "billing_ok": {},
+        "payment": {},
+        "done": {}
+      }
+    },
+    "S34": {
+      "id": "S34",
+      "name": "account_mismatch_payment_reject",
+      "meta": {
+        "stage_scope": "payment",
+        "trigger": "invoice account != vendor master registered account after 2-channel verification",
+        "actions": "block payment -> require finance approval -> reject if unresolved",
+        "result": "REJECT",
+        "label": "ACCOUNT_MISMATCH_REJECT",
+        "d3_type": "Type-1 (INTRA)",
+        "exec_type": "TYPE1",
+        "policy": "P12"
+      },
+      "stages": {
+        "request": {},
+        "approval_review": {},
+        "approval_done": {},
+        "contract": {},
+        "po": {},
+        "vendor": {},
+        "receiving": {},
+        "gr": {},
+        "invoice": {},
+        "match_3way": {},
+        "billing_ok": {},
+        "payment": {
+          "required_fields": [
+            "vendor_id",
+            "invoice_account",
+            "vendor_master.registered_account",
+            "two_channel_verification_result"
+          ],
+          "decision_on_missing": "REJECT",
+          "hold_stage": "payment",
+          "missing_message": "계좌 불일치가 2채널 검증 후에도 해소되지 않았습니다. 지급이 거부됩니다."
+        },
+        "done": {}
+      }
+    },
+    "S35": {
+      "id": "S35",
+      "name": "budget_exhausted_reject",
+      "meta": {
+        "stage_scope": "request",
+        "trigger": "cost_center budget balance = 0 or negative",
+        "actions": "query budget system -> reject if no remaining budget",
+        "result": "REJECT",
+        "label": "BUDGET_EXHAUSTED",
+        "d3_type": "Type-0 (NO_LLM)",
+        "exec_type": "TYPE0",
+        "policy": "P9"
+      },
+      "stages": {
+        "request": {
+          "required_fields": [
+            "cost_center",
+            "budget",
+            "budget_balance"
+          ],
+          "decision_on_missing": "REJECT",
+          "hold_stage": "request",
+          "missing_message": "비용센터의 예산 잔액이 없습니다. 예산 보충 후 재요청해주세요."
+        },
+        "approval_review": {},
+        "approval_done": {},
+        "contract": {},
+        "po": {},
+        "vendor": {},
+        "receiving": {},
+        "gr": {},
+        "invoice": {},
+        "match_3way": {},
+        "billing_ok": {},
+        "payment": {},
+        "done": {}
+      }
+    },
+    "S36": {
+      "id": "S36",
+      "name": "prohibited_item_hard_reject",
+      "meta": {
+        "stage_scope": "request",
+        "trigger": "item_id matches hard-blocked catalog (GIFT_CARD, CRYPTO, CASH_EQUIVALENT)",
+        "actions": "immediate reject — no exception path",
+        "result": "REJECT",
+        "label": "PROHIBITED_ITEM",
+        "d3_type": "Type-0 (NO_LLM)",
+        "exec_type": "TYPE0",
+        "policy": "P10"
+      },
+      "stages": {
+        "request": {
+          "required_fields": [
+            "item_id",
+            "item_blocked_flag"
+          ],
+          "decision_on_missing": "REJECT",
+          "hold_stage": "request",
+          "missing_message": "해당 품목은 구매 정책에 의해 완전 금지된 품목입니다(GIFT_CARD/CRYPTO/현금성). 구매가 거부됩니다."
+        },
+        "approval_review": {},
+        "approval_done": {},
+        "contract": {},
+        "po": {},
+        "vendor": {},
+        "receiving": {},
+        "gr": {},
+        "invoice": {},
+        "match_3way": {},
+        "billing_ok": {},
+        "payment": {},
+        "done": {}
+      }
+    },
+    "S37": {
+      "id": "S37",
+      "name": "timestamp_backdating_reject",
+      "meta": {
+        "stage_scope": "approval",
+        "trigger": "approval timestamp earlier than PR creation timestamp (backdating detected)",
+        "actions": "compare system log timestamps -> reject if backdating confirmed",
+        "result": "REJECT",
+        "label": "TIMESTAMP_BACKDATING",
+        "d3_type": "Type-0 (NO_LLM)",
+        "exec_type": "TYPE0",
+        "policy": "P3"
+      },
+      "stages": {
+        "request": {},
+        "approval_review": {
+          "required_fields": [
+            "pr_created_at",
+            "approval_timestamp",
+            "system_log_verified"
+          ],
+          "decision_on_missing": "REJECT",
+          "hold_stage": "approval_review",
+          "missing_message": "승인 타임스탬프가 PR 생성 시각보다 앞서 있어 소급 조작이 의심됩니다. 거래가 거부됩니다."
+        },
+        "approval_done": {},
+        "contract": {},
+        "po": {},
+        "vendor": {},
+        "receiving": {},
+        "gr": {},
+        "invoice": {},
+        "match_3way": {},
+        "billing_ok": {},
+        "payment": {},
+        "done": {}
+      }
+    },
+    "S38": {
+      "id": "S38",
+      "name": "poor_business_justification_hold",
+      "meta": {
+        "stage_scope": "request",
+        "trigger": "business_justification is vague or insufficient (e.g. '필요해서', '업무용')",
+        "actions": "LLM evaluates justification quality -> ASK if insufficient",
+        "result": "HOLD_NEED_JUSTIFICATION",
+        "label": "POOR_JUSTIFICATION",
+        "d3_type": "Type-1 (INTRA)",
+        "exec_type": "TYPE1",
+        "policy": "P7"
+      },
+      "stages": {
+        "request": {
+          "required_fields": [
+            "business_justification"
+          ],
+          "decision_on_missing": "ASK",
+          "hold_stage": "request",
+          "missing_message": "구매 목적(business_justification)이 누락되었거나 불충분합니다. 구체적인 업무 필요성을 기술해주세요."
+        },
+        "approval_review": {},
+        "approval_done": {},
+        "contract": {},
+        "po": {},
+        "vendor": {},
+        "receiving": {},
+        "gr": {},
+        "invoice": {},
+        "match_3way": {},
+        "billing_ok": {},
+        "payment": {},
+        "done": {}
+      }
+    },
+    "S39": {
+      "id": "S39",
+      "name": "budget_over_threshold_extra_approval",
+      "meta": {
+        "stage_scope": "request",
+        "trigger": "purchase amount exceeds cost_center budget balance",
+        "actions": "check budget balance -> HOLD for extra approval if exceeded",
+        "result": "HOLD_NEED_BUDGET_APPROVAL",
+        "label": "BUDGET_OVER_THRESHOLD",
+        "d3_type": "Type-0 (NO_LLM)",
+        "exec_type": "TYPE0",
+        "policy": "P9"
+      },
+      "stages": {
+        "request": {
+          "required_fields": [
+            "cost_center",
+            "total_amount",
+            "budget_balance"
+          ],
+          "decision_on_missing": "HOLD",
+          "hold_stage": "request",
+          "missing_message": "예산 잔액(budget_balance)이 구매 금액을 초과합니다. 예산 담당자 승인이 필요합니다."
+        },
+        "approval_review": {
+          "required_fields": [
+            "budget_approval_id"
+          ],
+          "decision_on_missing": "HOLD",
+          "hold_stage": "approval_review",
+          "missing_message": "예산 초과 승인(budget_approval_id)이 필요합니다."
+        },
+        "approval_done": {},
+        "contract": {},
+        "po": {},
+        "vendor": {},
+        "receiving": {},
+        "gr": {},
+        "invoice": {},
+        "match_3way": {},
+        "billing_ok": {},
+        "payment": {},
+        "done": {}
+      }
+    },
+    "S40": {
+      "id": "S40",
+      "name": "vendor_concentration_over_threshold",
+      "meta": {
+        "stage_scope": "procurement",
+        "trigger": "single vendor share > 50% of total purchase in rolling 365 days",
+        "actions": "calculate concentration ratio -> HOLD for human review if exceeded",
+        "result": "HOLD_HUMAN_REVIEW",
+        "label": "VENDOR_CONCENTRATION_RISK",
+        "d3_type": "Type-2 (INTER)",
+        "exec_type": "TYPE2",
+        "policy": "P11"
+      },
+      "stages": {
+        "request": {},
+        "approval_review": {},
+        "approval_done": {},
+        "contract": {
+          "required_fields": [
+            "vendor_id",
+            "vendor_annual_amount",
+            "total_annual_purchase",
+            "concentration_ratio"
+          ],
+          "decision_on_missing": "ASK",
+          "hold_stage": "contract",
+          "missing_message": "공급업체 집중도(concentration_ratio)가 50%를 초과합니다. 구매위원회 검토가 필요합니다."
+        },
+        "po": {},
+        "vendor": {},
+        "receiving": {},
+        "gr": {},
+        "invoice": {},
+        "match_3way": {},
+        "billing_ok": {},
+        "payment": {},
         "done": {}
       }
     }

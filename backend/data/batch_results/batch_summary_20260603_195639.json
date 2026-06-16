@@ -1,0 +1,90 @@
+{
+  "run_at": "20260603_195639",
+  "base_url": "http://localhost:8000",
+  "repeat_per_case": 5,
+  "sets": [
+    {
+      "set_no": 1,
+      "total_cases": 10,
+      "planned_runs": 50,
+      "actual_runs": 50,
+      "evaluated_runs": 50,
+      "correct_runs": 25,
+      "fully_correct_runs": 0,
+      "infra_error_runs": 0,
+      "parse_error_runs": 0,
+      "run_error_runs": 0,
+      "accuracy": 0.5,
+      "detail_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set1_detail_20260603_195639.jsonl",
+      "eval_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set1_eval_20260603_195639.jsonl"
+    },
+    {
+      "set_no": 2,
+      "total_cases": 10,
+      "planned_runs": 50,
+      "actual_runs": 50,
+      "evaluated_runs": 50,
+      "correct_runs": 10,
+      "fully_correct_runs": 10,
+      "infra_error_runs": 0,
+      "parse_error_runs": 0,
+      "run_error_runs": 0,
+      "accuracy": 0.2,
+      "detail_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set2_detail_20260603_195910.jsonl",
+      "eval_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set2_eval_20260603_195910.jsonl"
+    },
+    {
+      "set_no": 3,
+      "total_cases": 10,
+      "planned_runs": 50,
+      "actual_runs": 50,
+      "evaluated_runs": 48,
+      "correct_runs": 9,
+      "fully_correct_runs": 3,
+      "infra_error_runs": 2,
+      "parse_error_runs": 0,
+      "run_error_runs": 0,
+      "accuracy": 0.1875,
+      "detail_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set3_detail_20260603_200153.jsonl",
+      "eval_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set3_eval_20260603_200153.jsonl"
+    },
+    {
+      "set_no": 4,
+      "total_cases": 10,
+      "planned_runs": 50,
+      "actual_runs": 50,
+      "evaluated_runs": 50,
+      "correct_runs": 0,
+      "fully_correct_runs": 0,
+      "infra_error_runs": 0,
+      "parse_error_runs": 0,
+      "run_error_runs": 0,
+      "accuracy": 0.0,
+      "detail_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set4_detail_20260603_200821.jsonl",
+      "eval_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set4_eval_20260603_200821.jsonl"
+    },
+    {
+      "set_no": 5,
+      "total_cases": 10,
+      "planned_runs": 50,
+      "actual_runs": 50,
+      "evaluated_runs": 50,
+      "correct_runs": 10,
+      "fully_correct_runs": 5,
+      "infra_error_runs": 0,
+      "parse_error_runs": 0,
+      "run_error_runs": 0,
+      "accuracy": 0.2,
+      "detail_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set5_detail_20260603_201152.jsonl",
+      "eval_file": "/Users/kimhannah/Downloads/p2p_flow_agents_demo/backend/data/batch_results/set5_eval_20260603_201152.jsonl"
+    }
+  ],
+  "overall": {
+    "actual_runs": 250,
+    "evaluated_runs": 248,
+    "correct_runs": 54,
+    "infra_error_runs": 2,
+    "parse_error_runs": 0,
+    "accuracy": 0.2177
+  }
+}
